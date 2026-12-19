@@ -106,7 +106,7 @@ const studies=[
 '시작 화면의 행동을 FIGHT 하나로 줄이고 타이어를 버튼과 로고에 반복해 첫 화면부터 경기 규칙을 떠올리게 했습니다.']]
 
 const artPath=k=>'folio/'+k+'.webp'
-const series=[['쿠팡 숨은 꿀템',[12,18,14,10,2]],['진짜 초콜릿 고르기',[26,4,8,6,20]],['일본 여행 전 꿀팁',[16]],['겨울 안국 데이트 코스',[22]],['크리스마스 데이트 코스',[24]],['겨울 국내 여행지',[28]],['모두의 AI 사용법',[30]],['모바일 게임 추천',[32]],['터치스크린 맥북 활용법',[34]]]
+const series=[['쿠팡 숨은 꿀템',[12,18,14,10,2]],['진짜 초콜릿 고르기',[26,8,6,20]],['일본 여행 전 꿀팁',[16]],['겨울 안국 데이트 코스',[22]],['크리스마스 데이트 코스',[24]],['겨울 국내 여행지',[28]],['모두의 AI 사용법',[30]],['모바일 게임 추천',[32]],['터치스크린 맥북 활용법',[34]]]
 function showNews(n,i=0){
  request++
  const [title,list]=series[n],im=new Image()
@@ -127,7 +127,7 @@ function frame(i,mob){
 }
 const tabs=['PC','모바일']
 function compare(i,m){
- const el=$('#screen'+i),d=studies[i][13][m]
+ const el=$('#screen'+i),d=studies[i][14][m]
  el.innerHTML='<div class="deviceNav">'+tabs.map((t,j)=>'<button aria-pressed="'+(j===m)+'">'+t+'</button>').join('')+'</div>'+frame(i,m)+'<div class="flow"><small>'+tabs[m]+' · 탐색 흐름 재구성</small>'+[0,1].map(j=>'<div><b>'+(j?'AFTER':'BEFORE')+'</b><div><strong>'+d[j]+'</strong><div class="steps">'+d[j+2].split(' / ').map(x=>'<span>'+x+'</span>').join(' → ')+'</div></div></div>').join('')+'</div>'
  el.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{if(j!==m)compare(i,j)})
  fit(el)
@@ -203,4 +203,3 @@ function mode(){document.body.classList.toggle('calm',calm);document.documentEle
 $('#motion').onclick=()=>{let el=all('main section').find(x=>x.getBoundingClientRect().bottom>100);manual=selected;calm=!calm;mode();if(el)el.scrollIntoView({behavior:'instant'})}
 mode();addEventListener('scroll',refresh,{passive:true});addEventListener('resize',refresh);addEventListener('pageshow',refresh)
 for(let i of [0,1,2])fetch('covers'+i+'.json').then(r=>r.json()).then(data=>{Object.assign(covers,data);hydrate()}).catch(async()=>{Object.assign(covers,await(full??=resources()));hydrate()})
-
