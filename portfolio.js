@@ -315,7 +315,7 @@ const homeObserver=new IntersectionObserver(items=>items.forEach(({target,isInte
  const frame=document.createElement('iframe')
  frame.title='성수팝 모바일 홈 · 2026.11.25'
  frame.tabIndex=-1
- frame.src='preview/seongsu.html?v=11'
+ frame.src='preview/seongsu.html?v=12#home'
  frame.onload=()=>sendState(target)
  target.append(frame)
  fit(target)
