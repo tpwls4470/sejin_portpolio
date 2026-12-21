@@ -112,12 +112,53 @@ function frame(i,mob){
  const w=mob?390:1440,h=mob?830:920
  return '<div class="device '+(mob?'phone':'')+'"><iframe tabindex="-1" loading="lazy" title="'+studies[i][0]+' 구현 화면" width="'+w+'" height="'+h+'" src="'+studies[i][6]+'"></iframe></div>'
 }
-const tabs=['PC','모바일']
-function compare(i,m){
- const el=$('#screen'+i),d=studies[i][14][m]
- el.innerHTML='<div class="deviceNav">'+tabs.map((t,j)=>'<button aria-pressed="'+(j===m)+'">'+t+'</button>').join('')+'</div>'+frame(i,m)+'<div class="flow"><small>'+tabs[m]+' · 탐색 흐름 재구성</small>'+[0,1].map(j=>'<div><b>'+(j?'AFTER':'BEFORE')+'</b><div><strong>'+d[j]+'</strong><div class="steps">'+d[j+2].split(' / ').map(x=>'<span>'+x+'</span>').join(' → ')+'</div></div></div>').join('')+'</div>'
- el.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{if(j!==m)compare(i,j)})
- fit(el)
+const original=['https://seoulwines.com/','https://www.kawfartist.kr/hkor/userMain/hkorMain.do?sso=ok']
+function redesign(box,i,d,order){
+ box.classList.add('remake','remake'+i)
+ box.innerHTML='<div class="remakeInner"><div class="brief"><small>0'+(order+1)+'　/　WEB REDESIGN</small><h3>'+d[0]+'</h3><p>'+[ '용도와 예산부터 고르는 와인 쇼핑몰','신청·조회·출력을 한 화면에서'][i]+'</p><dl>'+['역할','기간','상태'].map((k,j)=>'<dt>'+k+'</dt><dd>'+d[j+3]+'</dd>').join('')+'</dl><div class="delta"></div><a class="visitNew" href="'+d[6]+'" target="_blank" rel="noopener">작업 사이트 ↗</a> <a href="'+original[i]+'" target="_blank" rel="noopener noreferrer">기존 사이트 ↗</a>'+(i?'':' <a href="https://seoul-wine-admin-preview.vercel.app/admin/" target="_blank" rel="noopener">관리자 ↗</a>')+'</div><div class="compareBox"><div class="switches"><div><button>Before</button><button>After</button></div><div><button>PC</button><button>모바일</button></div></div><div class="machine"></div></div></div>'
+ const machine=box.querySelector('.machine'),buttons=box.querySelectorAll('.switches button'),caption=box.querySelector('.delta')
+ let after=true,mob=false
+ function update(){
+ buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String([!after,after,!mob,mob][k])))
+ const words=d[14][Number(mob)]
+ caption.innerHTML='<small>'+(after?'AFTER':'BEFORE')+'</small><strong>'+words[Number(after)]+'</strong>'
+ const dest=after?d[6]:original[i]
+ machine.classList.toggle('compact',mob)
+ machine.innerHTML='<div class="device '+(mob?'phone':'')+'"><iframe loading="lazy" tabindex="-1" referrerpolicy="no-referrer" title="'+d[0]+(after?' 리디자인':' 기존 사이트')+'" width="'+(mob?390:1440)+'" height="'+(mob?830:900)+'" src="'+dest+'"></iframe></div>'
+ fit(machine)
+ if(!calm&&window.gsap)gsap.from(machine.firstElementChild,{clipPath:'inset(0 100% 0 0)',duration:.48,ease:'power3.out'})
+ }
+ buttons.forEach((b,k)=>b.onclick=()=>{if(k<2)after=k===1;else mob=k===3;update()})
+ observer.observe(machine);update()
+}
+const playing=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
+ target.dataset.inview=String(isIntersecting)
+ syncPlay(target)
+}),{threshold:.18})
+function syncPlay(target){
+ const active=target.dataset.inview==='true'&&!calm&&!document.hidden&&target.dataset.paused!=='true'
+ if(active&&!target.firstElementChild){
+ const f=document.createElement('iframe')
+ f.title=target.dataset.name+' 자동 플레이';f.tabIndex=-1;f.allow='autoplay'
+ f.src='preview/play'+target.dataset.game+'.html?v=14'
+ target.append(f)
+ }else if(!active)target.replaceChildren()
+}
+function resetGames(){all('.backPlay').forEach(syncPlay)}
+document.addEventListener('visibilitychange',resetGames)
+function gameCase(box,i,d,order,action){
+ box.classList.add('playcase')
+ const n=i-4
+ box.innerHTML='<div class="backPlay" aria-hidden="true" data-name="'+d[0]+'" data-game="'+n+'"></div><div class="gameIntro"><div><small>0'+(order+1)+'　/　'+d[1]+(i===5?' · 플레이 장면 재렌더링':'')+'</small><h3>'+d[0]+'</h3><p>'+d[2]+'</p><div class="gameSteps">'+briefs[i].slice(2,5).map(w=>'<span>'+w+'</span>').join('')+'</div>'+action+'<button class="readPlay">설계 보기 ＋</button></div><button class="pausePlay">Ⅱ　배경 멈춤</button></div>'
+ const back=box.querySelector('.backPlay'),pause=box.querySelector('.pausePlay')
+ playing.observe(back)
+ pause.onclick=()=>{const stop=back.dataset.paused!=='true';back.dataset.paused=String(stop);pause.textContent=stop?'▶　배경 재생':'Ⅱ　배경 멈춤';syncPlay(back)}
+ box.querySelector('.readPlay').onclick=()=>{
+ $('#title').textContent=d[0]+' · 프로젝트 기록'
+ $('#pager').replaceChildren()
+ $('#media').innerHTML='<div class="studyCopy gameNotes"><p>'+d.slice(3,6).join('　/　')+'</p>'+summaryPanel(i,d)+'</div>'
+ modal.showModal();modal.scrollTop=0
+ }
 }
 function fit(el){const f=el.querySelector('iframe');if(f)f.style.transform='scale('+parseFloat(getComputedStyle(f.parentNode).width)/Number(f.width)+')'}
 const observer=new ResizeObserver(rows=>rows.forEach(r=>fit(r.target)))
@@ -163,11 +204,12 @@ const menu=document.createElement('div');menu.className='caseMenu';host.append(m
  menu.insertAdjacentHTML('beforeend','<a href="#'+id+'">'+label+'</a>')
  const box=document.createElement('div');box.id=id;box.className='study'
  const action=d[6]?'<a class="cta" target="_blank" rel="noopener" href="'+d[6]+'">'+d[7]+' ↗</a>':''
+ if(i<2||i>=4){if(i<2)redesign(box,i,d,order);else gameCase(box,i,d,order,action);host.append(box);return}
  box.innerHTML='<div class="studyHead"><small>0'+(order+1)+' / 07　 '+d[1]+'</small><h3>'+d[0]+'</h3><p>'+d[2]+'</p></div><div class="studyBody"><div class="stickyArt"><div class="exhibit e'+i+'" id="screen'+i+'"></div></div><div class="studyCopy"><dl>'+['역할·팀','작업 기간','배포 상태'].map((x,k)=>'<dt>'+x+'</dt><dd>'+(k===1&&!d[4].startsWith('2026')?'2026. ':'')+d[k+3]+'</dd>').join('')+'</dl>'+summaryPanel(i,d)+action+(i===0?' <a class="aux" target="_blank" rel="noopener" href="https://seoul-wine-admin-preview.vercel.app/admin/">관리자 미리보기 ↗</a>':'')+'</div></div>'
  host.append(box)
  const el=$('#screen'+i)
- if(i<2)compare(i,0);else if(i===2)el.innerHTML="";else showLive(i)
- if(i<2)observer.observe(el)
+ if(i===2)el.innerHTML="";else showLive(i)
+ 
  box.querySelectorAll('.studyHead,.insight').forEach(x=>reveal.observe(x))
 })
 const caseLinks=all('.caseMenu a'),boxes=all('.study')
@@ -192,6 +234,47 @@ posterOrder.forEach((key,i)=>{
  wall.append(button)
 })
 const posters=all('.posterWall .post')
+const railUI=$('.bannerUI'),range=$('#bannerRange'),bannerName=$('#bannerName')
+let posterAt=0,grabX=null,dragged=false
+function turnPoster(next){
+ const count=posters.length
+ posterAt=(next+count)%count
+ range.value=posterAt
+ $('#bannerCount').textContent=String(posterAt+1).padStart(2,'0')+'　/　'+count
+ bannerName.textContent=pieces.find(p=>p[0]===posterOrder[posterAt])[1]
+ posters.forEach((el,i)=>{
+ const n=(i-posterAt+count)%count,k=n===count-1?-1:n
+ el.style.setProperty('--pos',k);el.style.zIndex=count-n
+ el.style.transform='translate3d('+(k<0?-85:k===0?0:k===1?97:97+73*(k-1))+'%,-50%,0) rotateY('+(-Math.min(k,3)*13)+'deg) scale('+Math.max(.4,1-k*.17)+')'
+ el.style.opacity=k<0||k>3?0:[1,.76,.4,.16][k]
+ el.style.pointerEvents=k<0||k>3?'none':'auto'
+ el.tabIndex=k===0?0:-1
+ el.setAttribute('aria-label',pieces.find(p=>p[0]===posterOrder[i])[1]+(k===0?' 확대':' 선택'))
+ })
+}
+range.oninput=()=>turnPoster(+range.value)
+railUI.querySelectorAll('[data-by]').forEach(b=>b.onclick=()=>turnPoster(posterAt+Number(b.dataset.by)))
+posters.forEach((el,i)=>el.onclick=()=>{if(dragged)return;if(i!==posterAt)return turnPoster(i);openArt(posterOrder[i],bannerName.textContent)})
+wall.onpointerdown=e=>{grabX=e.clientX;dragged=false}
+wall.onpointermove=e=>{if(grabX===null)return;if(Math.abs(e.clientX-grabX)>12){wall.setPointerCapture(e.pointerId);dragged=true}}
+wall.onpointerup=e=>{if(grabX!==null&&Math.abs(grabX-e.clientX)>35)turnPoster(posterAt+Math.sign(grabX-e.clientX));grabX=null}
+wall.onpointercancel=()=>grabX=null
+wall.ondragstart=()=>false
+wall.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turnPoster(posterAt+(e.key==='ArrowLeft'?-1:1));posters[posterAt].focus({preventScroll:true})}}
+turnPoster(0)
+const parade=$('.parade')
+const reelItems=[['성수팝','folio/pop-1.webp','popInfo'],['서울와인','https://tpwls4470.github.io/wine/assets/purpose-2.png','case2'],['파이브가이즈','five','work'],['교촌','art/p0.webp','details'],['한정선','b5','banners'],['해루질','https://oceangame-seven.vercel.app/assets/reef-cover.jpg','case4'],['안국 데이트','folio/news22.webp','news'],['다이슨','art/dyson.webp','work'],['스탠리','art/p5.webp','details'],['예술인경력','https://tpwls4470.github.io/teamproject/assets/artists-singer.webp','case3']]
+parade.innerHTML=[0,1].map(copy=>'<div>'+reelItems.map(([name,src,anchor],i)=>'<a '+(copy?'tabindex="-1" aria-hidden="true"':'')+' href="#'+anchor+'" data-pick="'+i+'"><img alt="" '+(src.includes('/')?'src="'+src+'"':'data-k="'+src+'"')+'><span>'+name+' ↗</span></a>').join('')+'</div>').join('')
+parade.querySelectorAll('a').forEach(a=>a.onclick=()=>{
+ const i=Number(a.dataset.pick)
+ if(i===2||i===7)all('#work .choice button')[i===2?0:1].click()
+ if(i===3||i===8)all('#details .choice button')[i===3?0:5].click()
+ if(i===4)turnPoster(0)
+ if(i===6)focusNews(3)
+})
+
+$('#posterOpen').onclick=()=>openArt(posterOrder[posterAt],bannerName.textContent)
+$('#toggleReel').onclick=e=>{const paused=$('.catalog').classList.toggle('paused');e.currentTarget.textContent=paused?'▶　재생':'Ⅱ　멈춤'}
 series.forEach(([title,images],i)=>{
  let b=document.createElement('button')
  b.innerHTML='<span>0'+(i+1)+'</span><b>'+title+'</b><span>'+images.length+'장　↗</span>'
@@ -222,14 +305,6 @@ function collections(){
  const t=calm?1:phase(1-v.top/innerHeight,.04,.64)
  person.style.transform='perspective(900px) rotateY('+(-70*(1-t))+'deg) scale('+(.8+.2*t)+')'
  cvBlocks.forEach((el,i)=>{const q=calm?1:phase(1-v.top/innerHeight,.04+i*.075,.47+i*.075);el.style.opacity=q;el.style.transform='translateY('+(1-q)*70+'px)'})
- }
- const wr=wall.getBoundingClientRect()
- if(calm||wr.bottom>0&&wr.top<innerHeight){
- posters.forEach((b,i)=>{
- const t=calm?1:phase(1-(b.offsetTop+wr.top)/innerHeight,0,.38)
- b.style.setProperty('--show',t)
- b.style.setProperty('--sign',i%2?1:-1)
- })
  }
  const nr=desk.getBoundingClientRect()
  if(!calm&&nr.top<innerHeight&&nr.bottom>0&&!desk.matches(':hover,:focus-within')){
@@ -326,7 +401,7 @@ const homeObserver=new IntersectionObserver(items=>items.forEach(({target,isInte
 previews.forEach(el=>{observer.observe(el);homeObserver.observe(el)})
 let effects
 function motionDesign(){
- previews.forEach(sendState)
+ resetGames();previews.forEach(sendState)
  if(!window.gsap||!window.ScrollTrigger)return
  gsap.registerPlugin(ScrollTrigger)
  effects?.revert()
@@ -338,6 +413,8 @@ function motionDesign(){
  .from('.floatWrap',{rotationY:-55,rotationZ:-14,scale:.7,opacity:0,duration:1.22},.05)
  .from('.ellipses i',{scale:.3,opacity:0,duration:.92,stagger:.13},.15)
  .from('.impactLink,.previewLabel',{opacity:0,y:18,stagger:.09,duration:.68},.69)
+ gsap.from('.catalog h2',{x:65,opacity:0,duration:.75,scrollTrigger:{trigger:'.catalog',start:'top 86%'}})
+ for(const el of all('.remakeInner,.gameIntro'))gsap.from(el.children,{y:36,opacity:0,duration:.82,stagger:.13,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 96%',once:true}})
  gsap.to('.ellipses',{rotation:360,duration:65,ease:'none',repeat:-1})
  gsap.to('.floatWrap',{y:-11,duration:2.6,ease:'sine.inOut',repeat:-1,yoyo:true})
  gsap.timeline({scrollTrigger:{trigger:'.opening',start:'top top',end:'bottom 10%',scrub:.42}})
