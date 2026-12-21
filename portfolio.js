@@ -193,7 +193,7 @@ function draw(){
  chapters.forEach((el,i)=>{let delta=i-s,visible=calm||Math.abs(delta)<.5;el.inert=!visible;el.style.opacity=calm?1:clamp((.52-Math.abs(delta))*4);el.style.transform='translateY('+(calm?0:delta*65)+'px)'})
  let p=calm?manual:clamp((progress(work)-.08)/.84)*(projects.length-1)
  slides.forEach((el,i)=>{let d=i-p;el.style.pointerEvents=Math.abs(d)<1.45?'auto':'none';el.style.transform='translateX(-50%) translate3d('+(d*98)+'%,0,'+(-Math.abs(d)*230)+'px) rotateY('+(-d*31)+'deg)';el.style.opacity=clamp(1-Math.abs(d)*.58);el.style.zIndex=10-Math.round(Math.abs(d)*4);el.tabIndex=i===Math.round(p)?0:-1})
- if(selected!==Math.round(p)){selected=Math.round(p);$('#counter').textContent='0'+(selected+1)+' / 05　·　개인 작업';$('#visit').href=sites[selected];$('h3').textContent=projects[selected][1];$('#description').textContent=projects[selected][2]}
+ if(selected!==Math.round(p)){selected=Math.round(p);$('#counter').textContent='0'+(selected+1)+' / 05　·　개인 작업';$('#visit').href=sites[selected];$('#landingTitle').textContent=projects[selected][1];$('#description').textContent=projects[selected][2]}
  document.documentElement.style.setProperty('--progress',100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)+'%')
  links.forEach(x=>{let r=$(x.hash).getBoundingClientRect();x.classList.toggle('active',r.top<160&&r.bottom>160)})
 }
