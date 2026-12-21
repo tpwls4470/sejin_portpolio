@@ -200,6 +200,62 @@ header nav.show a{display:block;padding:14px 0;font-size:17px}
 #details .pin{min-height:0;padding-block:80px 32px}
 .readout span{white-space:nowrap}
 }
+
+.study{scroll-margin-top:110px;padding:clamp(42px,5vw,86px) 0}
+.studyHead{margin-bottom:24px}
+body .studyHead h3{font-size:clamp(30px,3.3vw,58px)}
+body .studyHead p{font-size:clamp(18px,1.45vw,23px);margin-top:6px}
+.studyBody{grid-template-columns:55% 41%;gap:4%}
+.studyBody .exhibit:is(.e4,.e5,.e6){padding:0;border-radius:12px;background:#101c30}
+.exhibit:is(.e4,.e5,.e6) .device{width:100%;box-shadow:none}
+.exhibit.e3 .device.phone{width:min(80%,260px,29vh)}
+.exhibit a:has(.device){display:block}
+body .studyCopy dl{border:0;padding:0;gap:6px;margin-bottom:22px;line-height:1.5}
+.route{display:flex;background:#e0f1f3;padding:20px 0;border-radius:12px}
+.route>div{flex:1;text-align:center;position:relative;padding:0 9px}
+.route>div+div:before{content:'→';position:absolute;left:0;top:50%;transform:translate(-50%,-50%);color:#267980}
+.route small{display:block;margin:0 0 6px;color:#116970}
+.route strong{font-size:clamp(15px,1.15vw,20px)}
+.matrix{width:100%;border-collapse:collapse;margin:14px 0;font-size:clamp(16px,1.18vw,20px);text-align:left}
+.matrix th{width:70px;color:#116970}
+.matrix td,.matrix th{padding:11px 0;line-height:1.45}
+.matrix tr+tr{border-top:1px solid #284d781c}
+.studyCopy .notes{padding:15px 0;margin:0 0 12px}
+.studyCopy .notes summary{font-size:18px;letter-spacing:0}
+.notes[open] summary:after{content:'−'}
+.notes>div{margin-top:22px}
+.notes>div strong{color:#116970}
+.notes>div p{font-size:17px;line-height:1.67;margin:5px 0}
+.flow .steps,.flow>small{display:none}
+#work,#details{height:auto;padding:clamp(88px,8vw,145px) 0;scroll-margin-top:30px}
+#work{background:#122944;color:#f7faff}
+#details{background:#eef4fb;color:#193654}
+.showroom{display:grid;grid-template-columns:30% 64%;gap:6%;align-items:center}
+.showroom h2,.work .showroom h2{font-size:clamp(30px,3.5vw,64px);margin:10px 0 32px;line-height:1.2;font-style:normal}
+.choice button{display:flex;align-items:center;width:100%;text-align:left;gap:16px;padding:clamp(13px,1.3vw,24px) 0;border-top:1px solid color-mix(in srgb,currentColor 21%,transparent);font-size:clamp(17px,1.5vw,26px);color:inherit;transition:padding .3s}
+.choice button i{margin-left:auto;opacity:0;font-style:normal}
+.choice button[aria-pressed=true],.choice button:hover{color:#076965;padding-left:8px;font-weight:750}
+#work .choice button:is([aria-pressed=true],:hover){color:#93e4df}
+.choice button[aria-pressed=true] i{opacity:1}
+.single{min-width:0;touch-action:pan-y}
+.print{width:100%;display:block;aspect-ratio:16/9;overflow:hidden;position:relative;border-radius:9px;background:#d7e1ec;cursor:zoom-in}
+.print img{display:block;width:100%;height:100%;object-position:top center;object-fit:cover;transition:scale .6s}
+body:not(.calm) .print:hover img{scale:1.025}
+#details .print{width:min(100%,54svh,540px);aspect-ratio:4/5;margin:auto}
+#details .legend{max-width:min(100%,54svh,540px);margin:18px auto 0}
+.legend{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:18px;font-size:clamp(16px,1.2vw,20px)}
+.legend :is(button,a){white-space:nowrap;color:inherit;text-decoration:underline;text-underline-offset:5px}
+@media(max-width:850px){
+.showroom{display:flex;flex-direction:column;align-items:stretch;gap:24px}
+.choice{display:flex;flex-wrap:wrap;gap:8px 17px}
+.choice button,.choice button[aria-pressed=true],.choice button:hover{width:auto;padding:6px 0;font-size:16px;border:none}
+.choice button[aria-pressed=true]{box-shadow:inset 0 -2px currentColor}
+.choice button small,.choice button i{display:none}
+.showroom h2,.work .showroom h2{margin-bottom:16px}
+.studyBody{display:block}
+.stickyArt{position:relative;top:auto;margin-bottom:26px}
+.legend{font-size:15px}
+}
 </style></head>
 <body id="top"><header><a class="logo" href="#top">SEJIN <i>Park</i></a><button id="navBtn" aria-expanded="false" aria-controls="mainNav">메뉴</button><nav id="mainNav"><a href="#results">성과</a><a href="#story">기획</a><a href="#profile">소개</a><a href="#about">작품</a><a href="#work">랜딩</a><a href="#details">상세페이지</a><a href="#banners">배너</a><a href="#news">카드뉴스</a></nav><button id="motion">모션 끄기</button></header>
 <main><section class="intro"><div class="pin">
@@ -221,13 +277,11 @@ header nav.show a{display:block;padding:14px 0;font-size:17px}
 <div><h3>Skills <small>기술과 도구</small></h3><strong>Design</strong><p>정보 구조 · 화면 설계 · 반응형 웹</p><strong>Frontend</strong><p>HTML · CSS · JavaScript</p><strong>Tools</strong><p>Git · GitHub</p></div>
 </div></div></section>
 <section id="about" class="wrap about"><small>CASE STUDIES　/　웹 · 앱 · 게임</small><h2>프로젝트별 설계 과정</h2></section>
-<section id="work" class="work"><div class="pin"><div class="wrap bar"><h2>Landing Pages</h2><div class="arrows"><button aria-label="이전 작품" onclick="step(-1)">←</button><button aria-label="다음 작품" onclick="step(1)">→</button></div></div><div class="deck"></div><div class="wrap info"><div><small id="counter"></small><h3 id="landingTitle"></h3></div><div><p id="description"></p><a id="visit" target="_blank" rel="noopener">사이트 보기 ↗</a></div></div></div></section>
+<section id="work" class="work"><div class="wrap showroom"><div><small>WEB DESIGN</small><h2>랜딩페이지</h2><div class="choice"></div></div><div aria-live="polite" class="single"></div></div></section>
 <div id="archive"></div>
-<section id="details" class="collection"><div class="pin">
-<div class="wrap bar"><div><small>01　/　PRODUCT DESIGN</small><h2>상세페이지</h2></div><div class="arrows"><button aria-label="이전 상세페이지" data-dir="-1">←</button><button aria-label="다음 상세페이지" data-dir="1">→</button></div></div>
-<div class="productRail"></div><div class="wrap readout"><button id="productName"></button><div><i></i></div><span id="productIndex"></span></div></div></section>
+<section id="details" class="collection"><div class="wrap showroom"><div><small>01　/　PRODUCT DESIGN</small><h2>상세페이지</h2><div class="choice"></div></div><div aria-live="polite" class="single"></div></div></section>
 <section id="banners" class="collection"><div class="wrap"><small>02　/　CAMPAIGN DESIGN</small><div class="bar"><h2>배너 디자인</h2><span>11 works</span></div><div class="posterWall"></div></div></section>
 <section id="news" class="collection"><div class="wrap"><small>03　/　SOCIAL CONTENT</small><h2>카드뉴스</h2><div class="newsDesk"><div class="newsFan"></div><div class="newsList"></div></div></div></section></main>
 <footer><strong>Sejin Park</strong><a href="https://github.com/tpwls4470" target="_blank" rel="noopener">GitHub ↗</a><a href="#top">처음으로 ↑</a></footer>
 <dialog><div class="bar"><b id="title"></b><button onclick="modal.close()">닫기 ×</button></div><div id="media"></div><div id="pager"></div></dialog>
-<script src="portfolio.js?v=9"></script></body></html>
+<script src="portfolio.js?v=10"></script></body></html>

@@ -121,18 +121,39 @@ function compare(i,m){
 }
 function fit(el){const f=el.querySelector('iframe');if(f)f.style.transform='scale('+f.parentNode.clientWidth/Number(f.width)+')'}
 const observer=new ResizeObserver(rows=>rows.forEach(r=>fit(r.target)))
-const demos=[
-['내 사용량','내 구독','마이페이지'],
-['집게','채집망','작살'],['집','사무실','폐아파트'],['입장','대전','실격']]
-function playCase(i,j){
- const labels=demos[i-3],el=$('#screen'+i)
- let body=''
- if(i===3)body='<div class="sub"><b>Subcheck</b><small>화면 구성 예시 · 가상 데이터</small><strong>'+labels[j]+'</strong>'+['이번 주 남은 사용량<br><em>64%</em><div class="gauge"></div>오늘 오전 9시 확인','다음 결제까지<br><em>3일</em><hr>12월 22일　₩ 29,000','결제 알림 설정<hr>3일 전 알림　　 ON<hr>당일 알림　　　 ON'][j]+'</div>'
- if(i===4)body='<div class="dive"><small>포획 방식 비교</small><strong>'+['가재','소형 어류','대형 어류'][j]+'</strong>'+['집기 → 들어 올리기 → 수납','정면 조준 → 떠올리기 → 수납','발사 → 명중 → 손으로 회수'][j]+'</div>'
- if(i===5)body='<img class="sceneArt" src="'+artPath('image'+(j+1))+'" alt="'+labels[j]+' 맵"><b>'+['마루와 러그 · 178 → 167회','카펫 · 286 → 239회','콘크리트 · 133 → 95회'][j]+'</b><small>프레임당 렌더링 호출 수 · Chrome SwiftShader 800×450</small>'
- if(i===6)body='<div class="tire round'+j+'"><small>경기 규칙 · 발 위치 도식</small><div><b></b><b></b></div>'+['같은 타이어에 한 발씩','한 발을 고정하고 근접 공격','기준 발이 밖으로 나가면 실격'][j]+'</div>'
- el.innerHTML=body+'<div class="demoBtns">'+labels.map((t,k)=>'<button aria-pressed="'+(j===k)+'">'+t+'</button>').join('')+'</div>'
- el.querySelectorAll('button').forEach((b,k)=>b.onclick=()=>playCase(i,k))
+studies[3][6]='https://subcheck-mobile-tpwls4470.satinyshark14.chatgpt.site/'
+studies[3][7]='모바일 웹앱 열기'
+studies[5][6]='https://stressroom.vercel.app/'
+studies[5][7]='게임 시작'
+const briefs=[
+ ['국가를 바꾸면 종류가 초기화','종류와 국가를 각각 저장','용도 선택','예산 설정','와인 비교','필터 조합 유지'],
+ ['신청과 출력이 한 메뉴에 혼재','업무별 첫 화면 분리','업무 선택','기준 확인','신청·출력','15개 분야별 안내'],
+ ['체험보다 먼저 보이는 구매 버튼','브랜드 체험 후 상품 노출','큐브 회전','브랜드 체험','스탬프 수집','이미지 용량 약 89% 절감'],
+ ['오래된 잔액을 현재 값으로 오인','확인 시점과 잔량을 함께 표시','서비스 연결','잔량 확인','결제 알림','확장 0.8.0 테스트 86개 통과'],
+ ['잡은 뒤 수납까지 긴 대기','이동하면서 잡은 생물 회수','도구 선택','포획·회수','판매·강화','집게 수납 1.94초 → 0.97초'],
+ ['걷는 소리로 공간 구분 불가','바닥 재질에 따라 발소리 변경','장소 선택','이동·집기','투척·파괴','폐아파트 그리기 호출 133 → 95회 / 프레임'],
+ ['생소한 한 발 고정 규칙','경기 전 발을 넣는 장면 연출','선수 입장','한 발 고정','근접 대전','기준 발이 벗어나면 실격']
+]
+function summaryPanel(i,d){
+ const b=briefs[i]
+ return '<div class="route" aria-label="사용 흐름">'+b.slice(2,5).map((v,k)=>'<div><small>0'+(k+1)+'</small><strong>'+v+'</strong></div>').join('')+'</div><table class="matrix"><tbody>'+['문제','설계','핵심'].map((l,k)=>'<tr><th scope="row">'+l+'</th><td>'+b[[0,1,5][k]]+'</td></tr>').join('')+'</tbody></table><details class="notes"><summary>설계 과정과 회고</summary>'+['문제 발견','화면과 경험','','핵심 로직','어려움과 설계 결정','회고'].map((l,k)=>l?'<div><strong>'+l+'</strong><p>'+d[8+k]+'</p></div>':'').join('')+'</details>'
+}
+const liveObserver=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
+ if(isIntersecting&&!target.firstElementChild){
+ const f=document.createElement('iframe')
+ f.title=target.dataset.title+' 실제 시작 화면'
+ f.width=target.dataset.mobile?'390':'1440'
+ f.height=target.dataset.mobile?'830':'920'
+ f.tabIndex=-1
+ f.src=target.dataset.url
+ target.append(f);fit(target)
+ }else if(!isIntersecting&&target.firstElementChild)target.replaceChildren()
+}),{rootMargin:'220px 0px'})
+function showLive(i){
+ const el=$('#screen'+i),d=studies[i],mobile=i===3
+ el.innerHTML='<a target="_blank" rel="noopener" href="'+d[6]+'" aria-label="'+d[0]+' 새 창에서 열기"><div class="device '+(mobile?'phone':'')+'" data-title="'+d[0]+'" data-url="'+(mobile?'preview/subcheck.html':i===6?'preview/tire.html':d[6])+'" '+(mobile?'data-mobile="yes"':'')+'></div></a>'
+ const container=el.querySelector('.device')
+ observer.observe(container);liveObserver.observe(container)
 }
 const host=$('#about')
 const menu=document.createElement('div');menu.className='caseMenu';host.append(menu)
@@ -142,10 +163,10 @@ const menu=document.createElement('div');menu.className='caseMenu';host.append(m
  menu.insertAdjacentHTML('beforeend','<a href="#'+id+'">'+label+'</a>')
  const box=document.createElement('div');box.id=id;box.className='study'
  const action=d[6]?'<a class="cta" target="_blank" rel="noopener" href="'+d[6]+'">'+d[7]+' ↗</a>':''
- box.innerHTML='<div class="studyHead"><small>0'+(order+1)+' / 07　 '+d[1]+'</small><h3>'+d[0]+'</h3><p>'+d[2]+'</p></div><div class="studyBody"><div class="stickyArt"><div class="exhibit e'+i+'" id="screen'+i+'"></div></div><div class="studyCopy"><dl>'+['역할·팀','작업 기간','배포 상태'].map((x,k)=>'<dt>'+x+'</dt><dd>'+(k===1&&!d[4].startsWith('2026')?'2026. ':'')+d[k+3]+'</dd>').join('')+'</dl>'+['문제 발견','화면과 경험','서비스 구조','핵심 로직','어려움과 설계 결정','회고'].map((t,k)=>'<div class="insight"><b>'+(k===2&&i>=4?'플레이 흐름':t)+'</b><p>'+d[k+8]+'</p></div>').join('')+action+(i===0?' <a class="aux" target="_blank" rel="noopener" href="https://seoul-wine-admin-preview.vercel.app/admin/">관리자 미리보기 ↗</a>':'')+'</div></div>'
+ box.innerHTML='<div class="studyHead"><small>0'+(order+1)+' / 07　 '+d[1]+'</small><h3>'+d[0]+'</h3><p>'+d[2]+'</p></div><div class="studyBody"><div class="stickyArt"><div class="exhibit e'+i+'" id="screen'+i+'"></div></div><div class="studyCopy"><dl>'+['역할·팀','작업 기간','배포 상태'].map((x,k)=>'<dt>'+x+'</dt><dd>'+(k===1&&!d[4].startsWith('2026')?'2026. ':'')+d[k+3]+'</dd>').join('')+'</dl>'+summaryPanel(i,d)+action+(i===0?' <a class="aux" target="_blank" rel="noopener" href="https://seoul-wine-admin-preview.vercel.app/admin/">관리자 미리보기 ↗</a>':'')+'</div></div>'
  host.append(box)
  const el=$('#screen'+i)
- if(i<2)compare(i,0);else if(i===2)el.innerHTML="";else playCase(i,0)
+ if(i<2)compare(i,0);else if(i===2)el.innerHTML="";else showLive(i)
  if(i<2)observer.observe(el)
  box.querySelectorAll('.studyHead,.insight').forEach(x=>reveal.observe(x))
 })
@@ -159,25 +180,8 @@ function highlight(){
 }
 addEventListener('scroll',highlight,{passive:true});highlight()
 
-const detailArea=$('#details'),rail=$('.productRail'),wall=$('.posterWall'),desk=$('.newsDesk')
-let activeProduct=-1,manualProduct=0,newsIndex=-1
-function showProduct(index){
- manualProduct=(index+7)%7
- if(calm){draw();return}
- const distance=detailArea.offsetHeight-detailArea.firstElementChild.offsetHeight
- window.scrollTo({top:scrollY+detailArea.getBoundingClientRect().top+distance*(.06+.88*manualProduct/6),behavior:'smooth'})
-}
-all('#details .arrows button').forEach(b=>b.onclick=()=>showProduct(activeProduct+Number(b.dataset.dir)))
-detailNames.forEach((name,i)=>{
- const b=document.createElement('button')
- b.className='detailPanel';b.innerHTML='<img loading="lazy" src="art/p'+i+'.webp" alt="'+name+'"><span>전체 보기 ↗</span>'
- b.onclick=()=>i===activeProduct?openArt('d'+i,name):showProduct(i)
- rail.append(b)
-})
-const products=all('.detailPanel')
-let initialX
-rail.ontouchstart=e=>initialX=e.touches[0].clientX
-rail.ontouchend=e=>{const dx=initialX-e.changedTouches[0].clientX;if(Math.abs(dx)>50)showProduct(activeProduct+Math.sign(dx))}
+const wall=$('.posterWall'),desk=$('.newsDesk')
+let newsIndex=-1
 const posterOrder=['b5','b4','b7','b2','b10','b0','b8','b1','b3','b6','b9']
 posterOrder.forEach((key,i)=>{
  const title=pieces.find(x=>x[0]===key)[1],wide=key==='b2'||key==='b6'
@@ -213,25 +217,6 @@ function focusNews(index){
 focusNews(0)
 const cv=$('.resume'),cvBlocks=all('.cvGrid>div'),person=$('.portrait')
 function collections(){
- const r=detailArea.getBoundingClientRect()
- if(calm||r.bottom>0&&r.top<innerHeight){
- const p=calm?manualProduct:clamp((progress(detailArea)-.06)/.88)*6
- const idx=Math.round(p)
- products.forEach((b,i)=>{
- const d=i-p,k=Math.abs(d)
- b.style.transform='translate(-50%,-50%) translate3d('+(d*107)+'%,'+(k*k*5)+'%,'+(-k*135)+'px) rotateY('+(-d*21)+'deg) rotateZ('+(d*3)+'deg)'
- b.style.zIndex=9-Math.round(k*2);b.style.opacity=clamp(1-k*.31);b.tabIndex=idx===i?0:-1;b.style.visibility=k>3?'hidden':'visible'
- if(!calm&&b.firstElementChild.dataset.long)b.firstElementChild.style.transform='translateY('+(-Math.min(1,Math.max(0,-d*1.65))*65)+'%)'
- else b.firstElementChild.style.transform=''
- })
- if(activeProduct!==idx){
- activeProduct=idx;$('#productName').textContent=detailNames[idx]+' ↗';$('#productIndex').textContent='0'+(idx+1)+' / 07'
- $('#productName').onclick=()=>openArt('d'+idx,detailNames[idx])
- const img=products[idx].firstElementChild
- if(!img.dataset.long){const fullImage=new Image();fullImage.onload=()=>{img.src=fullImage.src;img.dataset.long='true';refresh()};fullImage.src='art/d'+idx+'.webp'}
- }
- $('.readout i').style.transform='scaleX('+((1+p)/7)+')'
- }
  const v=cv.getBoundingClientRect()
  if(calm||v.bottom>0&&v.top<innerHeight){
  const t=calm?1:phase(1-v.top/innerHeight,.04,.64)
@@ -259,7 +244,42 @@ navBtn.onclick=()=>toggleNav(!mainNav.classList.contains('show'))
 document.addEventListener('click',e=>{if(e.target!==navBtn)toggleNav(false)})
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleNav(false)})
 const sequence=[1,3,4,0,2];projects.splice(0,5,...sequence.map(i=>projects[i]));sites.splice(0,5,...sequence.map(i=>sites[i]));
-projects.forEach(([k,t],i)=>{let b=document.createElement('button');const external=k==='dy'||k==='meta';b.className='cover';b.dataset.id=k;b.innerHTML='<img data-k="'+k+'" alt="'+t+'"><span>'+(external?'사이트 보기':k==='five'?'체험하기':'전체 시안')+' ↗</span>';if(external)b.querySelector('img').src=k==='dy'?'art/dyson.webp':sites[i]+'assets/01_hero_meta_ai_glasses.webp';b.onclick=()=>i!==selected?go(i):external?window.open(sites[i],'_blank','noopener'):openArt(k,t);$('.deck').append(b)})
+function gallery(id,items,render){
+ const root=$(id),list=root.querySelector('.choice'),stage=root.querySelector('.single')
+ let active=-1,x=0
+ function select(i){
+ if(i===active)return
+ const prev=active
+ active=i
+ Array.from(list.children).forEach((btn,k)=>btn.setAttribute('aria-pressed',String(i===k)))
+ render(stage,i)
+ if(!calm&&prev>=0)stage.animate([{opacity:.25,clipPath:i>prev?'inset(0 0 85% 0)':'inset(85% 0 0 0)'},{opacity:1,clipPath:'inset(0)'}],{duration:420,easing:'cubic-bezier(.2,.7,.2,1)'})
+ hydrate()
+ }
+ items.forEach((name,k)=>{
+ const b=document.createElement('button')
+ b.innerHTML='<small>0'+(k+1)+'</small><span>'+name+'</span><i>→</i>'
+ b.onclick=()=>select(k)
+ list.append(b)
+ })
+ function step(dir){select((active+dir+items.length)%items.length)}
+ stage.ontouchstart=e=>x=e.touches[0].clientX
+ stage.ontouchend=e=>{const dx=x-e.changedTouches[0].clientX;if(Math.abs(dx)>50)step(Math.sign(dx))}
+ root.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowLeft'?-1:1);list.children[active].focus({preventScroll:true})}}
+ select(0)
+}
+gallery('#work',projects.map(p=>p[1]),(stage,i)=>{
+ const [key,title]=projects[i],source=key==='dy'?'art/dyson.webp':key==='meta'?sites[i]+'assets/01_hero_meta_ai_glasses.webp':''
+ stage.innerHTML='<button class="print"><img alt="'+title+'" '+(source?'src="'+source+'"':'data-k="'+key+'"')+'></button><div class="legend"><b>'+['버거 토핑과 소스 조합','청소기 헤드와 흡입력','안경으로 본 촬영 장면','모찌 초콜릿의 단면','왕교자와 저녁 식탁'][i]+'</b><a target="_blank" rel="noopener" href="'+sites[i]+'">사이트 보기 ↗</a></div>'
+ const btn=stage.querySelector('button')
+ btn.setAttribute('aria-label',title+(source?' 사이트 열기':key==='five'?' 체험하기':' 전체 시안 보기'))
+ btn.onclick=()=>source?window.open(sites[i],'_blank','noopener'):openArt(key,title)
+})
+gallery('#details',detailNames.map(n=>n.split(' · ')[0]),(stage,i)=>{
+ const name=detailNames[i]
+ stage.innerHTML='<button class="print"><img src="art/p'+i+'.webp" alt="'+name+'"></button><div class="legend"><b>'+name+'</b><button>전체 보기 ↗</button></div>'
+ stage.querySelectorAll('button').forEach(b=>b.onclick=()=>openArt('d'+i,name))
+})
 let totals={youtube:{views:2500000,followers:3770,date:'2026-12-19'},instagram:{views:1150000,followers:1000,date:'2026-12-19'},tiktok:{followers:600,likes:5555,date:'2026-12-19'}}
 const number=n=>n.toLocaleString('ko-KR'),views=n=>Number((n/10000).toFixed(1))+'만'
 function renderStats(){
@@ -378,13 +398,8 @@ function exhibit(a){
  film.style.setProperty('--run',t*100+'%')
 }
 
-const slides=all('.cover'),photos=all('.photo'),chapters=all('article'),frames=all('.frames img'),links=all('nav a'),intro=$('.intro'),story=$('.story'),work=$('.work')
+const photos=all('.photo'),chapters=all('article'),frames=all('.frames img'),links=all('nav a'),intro=$('.intro'),story=$('.story'),work=$('.work')
 const clamp=x=>Math.max(0,Math.min(1,x)),progress=el=>clamp(-el.getBoundingClientRect().top/Math.max(1,el.offsetHeight-el.firstElementChild.offsetHeight))
-function go(i){manual=i;if(calm){draw();return}window.scrollTo({top:scrollY+work.getBoundingClientRect().top+(work.offsetHeight-work.firstElementChild.offsetHeight)*(.08+.84*i/(projects.length-1)),behavior:'smooth'})}
-function step(d){go((selected+d+projects.length)%projects.length)}
-let touchX
-$('.deck').ontouchstart=e=>touchX=e.touches[0].clientX
-$('.deck').ontouchend=e=>{let dx=touchX-e.changedTouches[0].clientX;if(Math.abs(dx)>50)step(Math.sign(dx))}
 function draw(){
  collections()
  let a=calm?0:progress(intro),w=innerWidth<761
@@ -393,15 +408,12 @@ function draw(){
  story.style.setProperty("--chapter",s*50+"%")
  frames.forEach((el,i)=>{el.style.clipPath='inset('+(i?100*(1-clamp((s-i+.8)/.6)):0)+'% 0 0 0)';el.style.transform='scale('+(1+.12*clamp(s-i))+')'})
  chapters.forEach((el,i)=>{let delta=i-s,visible=calm||Math.round(s)===i;el.inert=!visible;el.style.opacity=calm?1:clamp((.64-Math.abs(delta))*3);el.style.transform='translateY('+(calm?0:delta*65)+'px)'})
- let p=calm?manual:clamp((progress(work)-.08)/.84)*(projects.length-1)
- slides.forEach((el,i)=>{let d=i-p;el.style.pointerEvents=Math.abs(d)<1.45?'auto':'none';el.style.transform='translateX(-50%) translate3d('+(d*98)+'%,0,'+(-Math.abs(d)*230)+'px) rotateY('+(-d*31)+'deg)';el.style.opacity=clamp(1-Math.abs(d)*.58);el.style.zIndex=10-Math.round(Math.abs(d)*4);el.tabIndex=i===Math.round(p)?0:-1})
- if(selected!==Math.round(p)){selected=Math.round(p);work.style.setProperty('--tone',['#522237','#172535','#16465a','#442d43','#16453e'][selected]);work.firstElementChild.dataset.echo=projects[selected][1];if(!calm)$('#landingTitle').animate([{opacity:.1,transform:'translateY(22px)'},{opacity:1,transform:'none'}],{duration:480});$('#counter').textContent='0'+(selected+1)+' / 05　·　개인 작업';$('#visit').href=sites[selected];$('#landingTitle').textContent=projects[selected][1];$('#description').textContent=projects[selected][2]}
  document.documentElement.style.setProperty('--progress',100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)+'%')
  links.forEach(x=>{let r=$(x.hash).getBoundingClientRect();x.classList.toggle('active',r.top<160&&r.bottom>160)})
 }
 let scheduled=false
 function refresh(){if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;draw()})}}
 function mode(){document.body.classList.toggle('calm',calm);document.documentElement.style.scrollBehavior=calm?'auto':'smooth';$('#motion').textContent=calm?'모션 켜기':'모션 끄기';draw()}
-$('#motion').onclick=()=>{let el=all('main section').find(x=>x.getBoundingClientRect().bottom>100);manual=selected;calm=!calm;mode();if(el)el.scrollIntoView({behavior:'instant'})}
+$('#motion').onclick=()=>{let el=all('main section').find(x=>x.getBoundingClientRect().bottom>100);calm=!calm;mode();if(el)el.scrollIntoView({behavior:'instant'})}
 mode();addEventListener('scroll',refresh,{passive:true});addEventListener('resize',refresh);addEventListener('pageshow',refresh)
 for(let i of [0,1,2])fetch('covers'+i+'.json').then(r=>r.json()).then(data=>{Object.assign(covers,data);hydrate()}).catch(async()=>{Object.assign(covers,await(full??=resources()));hydrate()})
