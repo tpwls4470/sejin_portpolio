@@ -489,98 +489,150 @@ function exhibit(){
 const photos=all('.photo'),chapters=all('article'),frames=all('.frames img'),links=all('nav a'),story=$('.story'),work=$('.work')
 const clamp=x=>Math.max(0,Math.min(1,x)),progress=el=>clamp(-el.getBoundingClientRect().top/Math.max(1,el.offsetHeight-el.firstElementChild.offsetHeight))
 
-// The same 25 images travel from the vanishing point to the contact sheet.
+// Only transforms inside the sticky intro are scrubbed. The real profile stays in the page flow.
 const cover=$('.prologue'),aperture=$('.aperture'),sheet=$('.profileSheet'),field=$('.field')
-const flyers=all('.field img'),wings=all('.wing'),tools=$('.coverTools'),jump=$('.unseal')
-const coverText=all('.coverType'),coverLabels=all('.folioLabel,.coverCaption,.coverTools,.unseal')
-let coverFrame=0,flightClock=0,lastTick=0,coverT=0,ww=0,hh=0,cw=0,ch=0,driftX=0,driftY=0
-const beats={open:[0,.225],lift:[0,.2],dim:[.325,.515],row:[.55,.705],glide:[.62,.84],flip:[.695,.795],zoom:[.795,.985]}
+const jump=$('.unseal'),coverBand=$('.folioBand'),coverLabels=all('.folioLabel,.coverTools')
+const leaves=all('.field img').map((img,i)=>{
+ const blade=document.createElement('div')
+ blade.className='blade'
+ img.replaceWith(blade)
+ blade.append(img,img.cloneNode())
+ return blade
+})
+const beats={gather:[.026,.203],spin:[.17,.52],separate:[.43,.666],title:[.683,.773],turn:[.811,.891],zoom:[.875,.994]}
 const cues=Object.fromEntries(Object.keys(beats).map(key=>[key,0]))
 const coverSequence=window.gsap?.timeline({paused:true})
 if(coverSequence){
- for(const [key,[from,to]] of Object.entries(beats))coverSequence.to(cues,{[key]:1,duration:to-from,ease:key==='zoom'?'power2.inOut':'sine.inOut'},from)
- coverSequence.to({},{duration:.015},.985)
-}
-function flight(now){
- coverFrame=0
- if(!calm&&coverT<.52&&!document.hidden){
-   flightClock+=Math.max(0,Math.min(55,now-lastTick))*(1-phase(coverT,.29,.49))
-   lastTick=now
-   coverFrame=requestAnimationFrame(flight)
+ for(const [key,[from,to]] of Object.entries(beats)){
+   coverSequence.to(cues,{[key]:1,duration:to-from,ease:key==='zoom'?'power2.inOut':'sine.inOut'},from)
  }
- const t=coverT,zoom=cues.zoom,flip=cues.flip
- const mobile=ww<hh,scale=mobile?.34:.215
- const gap=Math.max(6,ww*.012),mag=1+zoom*(1/scale-1)
- flyers.forEach((el,i)=>{
-   const row=Math.floor(i/5)-2,col=i%5-2,mid=i===12
-   const z=calm?(i+.7)/25:((i*11%25+.5)/25+flightClock/7200+t*.8)%1
-   const a=(i*2.4+.4)+.24*Math.sin(z*4+i)+t*1.2
-   const k=phase(t,.295+(i%4)*.017,.475+(i%4)*.014)
-   const dist=(.022+.87*z*z)*(1-k)
-   const f=phase(cues.row,Math.abs(row)*.016,1)
-   const dx=Math.cos(a)*dist*ww+driftX*z*(1-k),dy=Math.sin(a)*dist*hh+driftY*z*(1-k)
-   const glide=row?(row%2?1:-1)*(cues.glide-.48)*1.38:0
-   const x=dx+(col+glide)*(cw+gap)*f*mag+(i%5-2)*k*(1-f)*cw*.023
-   const y=dy+(row*(ch+gap)+Math.sign(row)*.5*(hh*scale-ch)*flip)*f*mag+row*k*(1-f)*ch*.026
-   const tilt=(Math.sin(i*93)*34+(z-.5)*34)*(1-k)+Math.sin(i*4)*6*k*(1-f)
-   const size=(.11+1.73*z*z)*(1-k)+k*(.74+.26*f)
-   const ry=(Math.sin(i*.91+z*2)*56)*(1-k)+(mid?-180*flip:0)
-   const rx=23*Math.cos(i*2.45+z*2)*(1-k)
-   const alpha=phase(z,0,.13)*(1-phase(z,.91,1))
-   el.style.filter=z>.79&&k<.96?'blur('+((z-.79)*17*(1-k))+'px)':'none'
-   el.style.opacity=(mid&&flip>=.5)?0:alpha*(1-k)+k
-   el.style.zIndex=k<.45?Math.round(z*30):mid?31:25-Math.abs(12-i)
-   el.style.transform='translate3d(calc(-50% + '+x+'px),calc(-50% + '+y+'px),0) perspective(820px) rotateZ('+tilt+'deg) rotateY('+ry+'deg) rotateX('+rx+'deg) scale('+(size*mag)+')'
- })
+ coverSequence.to({},{duration:.006},.994)
 }
-function startFlight(){
- if(coverFrame)cancelAnimationFrame(coverFrame)
- lastTick=performance.now()
- flight(lastTick)
-}
-function renderCover(){
- const r=cover.getBoundingClientRect(),H=aperture.clientHeight,W=aperture.clientWidth
- const t=calm?0:clamp(-r.top/Math.max(1,r.height-H))
- const active=calm?r.bottom>64:t<.99
- document.body.classList.toggle('inCover',active)
- if($('#introMotion').textContent!==$('#motion').textContent)$('#introMotion').textContent=$('#motion').textContent
- if(coverT===1&&t===1&&ww===W&&hh===H)return
- coverT=t
- if(coverSequence)coverSequence.progress(t)
- else for(const [key,[a,b]] of Object.entries(beats))cues[key]=phase(t,a,b)
- const {open,lift,dim,flip,zoom}=cues
- const mobile=W<H,ratio=mobile?.34:.215
- if(ww!==W||hh!==H){
-   ww=W;hh=H;cw=W*ratio;ch=mobile?H*.298:Math.max(H*.26,cw*.696)
-   for(const el of flyers){
-     el.style.width=cw+'px';el.style.height=ch+'px';el.style.borderRadius=cw*.047+'px'
+const renderCover=(()=>{
+ const tau=Math.PI*2,lerp=(x,y,t)=>x+(y-x)*t
+ const angle=x=>Math.atan2(Math.sin(x),Math.cos(x))
+ const count=leaves.length,center=(count-1)/2
+ let w=0,h=0,t=0,raf=0,last=0,cycle=0,rotation=0,px=0,py=0
+ let radius=0,unit=0,columns=0,gutter=0,bandHeight=0,tw=0,th=0
+ function size(W,H){
+   w=W;h=H
+   const portrait=w<=h
+   columns=portrait?4:6
+   gutter=Math.max(4,Math.round(Math.min(w,h)*.012))
+   bandHeight=h*(portrait?.207:.24)
+   tw=(w-(columns+1)*gutter)/columns
+   th=((h-bandHeight)*.5-gutter)/(12/columns)-gutter
+   unit=portrait?Math.min(h*.165,w*.23):Math.min(h*.185,w*.14)
+   radius=Math.min(w*(portrait?.437:.302),h*.48)
+   field.style.perspective=radius*4.65+'px'
+   coverBand.style.height=bandHeight+'px'
+ }
+ // A camera looking down onto a circle. Each leaf stands along a radius, like a page.
+ function paint(now){
+   raf=0
+   const dt=Math.max(0,Math.min(70,now-last))*.001
+   last=now
+   const {gather,spin,separate,title,turn,zoom}=cues
+   if(!calm&&!document.hidden&&(t<.083||t>.213&&t<.43)){
+     cycle=(cycle+dt*(1-phase(t,.005,.083)))%9.45
+     rotation=(rotation+dt*.24*phase(t,.213,.25)*(1-phase(t,.37,.43)))%tau
+     raf=requestAnimationFrame(paint)
    }
+   const pitch=.34+.044*Math.sin(spin*Math.PI)
+   const wheelScale=.91+.09*phase(t,.197,.38)
+   const wheel=radius*wheelScale
+   const pivot=rotation+spin*3.62
+   const yOffset=h*.006
+   const mobile=w<=h
+   const wall=bandHeight+(h-bandHeight)*zoom
+   leaves.forEach((el,i)=>{
+     const middle=i===center
+     const j=i<center?i:i-1
+     const side=j<12?-1:1,col=j%columns,row=Math.floor((j%12)/columns)
+     const z=((i*11%count+.31)/count+cycle/9.45)%1
+     const a=i*tau/count+.16*Math.sin(i*29+z*2)
+     // At 1280 x 720 the middle-distance works travel around 65 px per second.
+     const travel=(.565*Math.exp(1.09*z)-.34)*Math.min(h,w*.75)
+     const x0=Math.sin(a)*travel+px*z
+     const y0=Math.cos(a)*travel*(mobile?Math.min(1.7,h/w):1)+py*z
+     const startSize=unit*(.74+.55*z)
+     const opacity=phase(z,0,.11)*(1-phase(z,.92,1))
+     const g=phase(gather,(i%4)*.018,.93+(i%4)*.022)
+     const q=phase(separate,(i*7%count)*.012,.69+(i*7%count)*.012)
+     const b=i*tau/count+pivot
+     const d=wheel*.735
+     const phi=angle(i*tau/count+Math.PI*.5)
+     const heading=phi+pivot
+     const spinEnd=angle(phi+rotation+3.62)+(spin-1)*3.62
+     const twist=(1-q)*(1-g)*(.84*Math.sin(i*11+z*1.7))
+     const yaw=lerp(.62*Math.cos(i*7-z*3),heading,g)-spinEnd*q
+     const depth=Math.cos(b)*d
+     const x1=Math.sin(b)*d
+     const y1=depth*Math.sin(pitch)+yOffset
+     const z1=depth*Math.cos(pitch)
+     const xx=middle?0:(col-(columns-1)/2)*(tw+gutter)
+     const yy=middle?0:side*(wall/2+gutter+th*.5+(side<0?12/columns-1-row:row)*(th+gutter))
+     const arc=Math.sin(Math.PI*q)
+     const x=lerp(lerp(x0,x1,g),xx,q)+arc*(xx*.28+Math.sin(b)*wheel*.42)
+     const y=lerp(lerp(y0,y1,g),yy,q)+arc*(middle?0:side*wheel*(.36+.23*Math.cos(i)))
+     const depthZ=(1-q)*z1*g+arc*wheel*.26
+     const cw=lerp(lerp(startSize,wheel*.53,g),tw,q)
+     const ch=lerp(lerp(startSize*.85,wheel*.717,g),middle?Math.min(th,bandHeight*.86):th,q)
+     const rx=(.46*Math.sin(i*3+z*3)*(1-g)-g*pitch)*(1-q)
+     const ry=yaw+(middle?Math.PI*.5*phase(title,0,.42):0)
+     el.style.width=cw+'px';el.style.height=ch+'px'
+     el.style.borderRadius=Math.max(3,Math.min(cw,ch)*.042)+'px'
+     el.style.opacity=middle&&title>=.42?0:lerp(opacity,1,g)
+     el.style.transform='translate3d(-50%,-50%,0) translate3d('+x+'px,'+y+'px,'+depthZ+'px) rotateX('+rx+'rad) rotateY('+ry+'rad) rotateZ('+(twist+arc*.23*Math.sin(i*22))+'rad)'
+     const blur=(1-g)*(1-phase(z,.055,.31))*2.7+g*(1-q)*Math.pow(Math.abs(Math.cos(b)),5)*1.25
+     const filter=blur>.12?'blur('+blur.toFixed(1)+'px)':'none'
+     for(const face of el.children)if(face.style.filter!==filter)face.style.filter=filter
+   })
  }
- wings.forEach((wing,i)=>wing.style.transform='translate3d('+open*(i?47:-57)+'%,0,0)')
- coverText.forEach((el,i)=>el.style.transform='translate3d('+(i===1?57*open:i===2?-47*open:0)*W/100+'px,'+(-lift*H*.66)+'px,0)')
- coverLabels.forEach((el,i)=>{
-   el.style.transform='translate3d('+open*(i%2?47:-57)*W/100+'px,0,0)'
-   el.style.opacity=1-phase(t,0,.12)
-   el.inert=t>.12
+ function render(){
+   const r=cover.getBoundingClientRect(),H=aperture.clientHeight,W=aperture.clientWidth
+   const p=calm?0:clamp(-r.top/Math.max(1,r.height-H))
+   const active=calm?r.bottom>64:p<.991
+   document.body.classList.toggle('inCover',active)
+   if($('#introMotion').textContent!==$('#motion').textContent)$('#introMotion').textContent=$('#motion').textContent
+   if(t===1&&p===1&&w===W&&h===H)return
+   if(w!==W||h!==H)size(W,H)
+   t=p
+   if(coverSequence)coverSequence.progress(t)
+   else for(const [key,[a,b]] of Object.entries(beats))cues[key]=phase(t,a,b)
+   const {title,turn,zoom}=cues
+   const reveal=phase(title,.42,1)
+   jump.style.opacity=1-phase(t,0,.072)
+   jump.inert=t>.066
+   for(const label of coverLabels){
+     label.style.opacity=1-phase(t,.39,.504)
+     label.inert=t>.5
+   }
+   coverBand.style.visibility=title>.42&&turn<.5?'visible':'hidden'
+   coverBand.inert=title<.8||turn>.08
+   coverBand.style.clipPath='inset(0 '+((1-reveal)*50)+'%)'
+   coverBand.style.transform='translateY(-50%) perspective(1600px) rotateX('+(-180*turn)+'deg)'
+   const shade=phase(turn,.04,.6)
+   aperture.style.backgroundColor='rgb('+(246-230*shade)+','+(247-206*shade)+','+(249-172*shade)+')'
+   const normal=calm||t===1,scale=lerp(bandHeight/h,1,zoom)
+   sheet.style.visibility=normal||turn>=.5?'visible':'hidden'
+   sheet.style.pointerEvents=normal?'auto':'none'
+   sheet.style.transform=normal?'none':'translate3d(0,'+Math.min(0,h-r.bottom)+'px,0) scale('+scale+') perspective(3000px) rotateX('+(180*(1-turn))+'deg)'
+   sheet.style.clipPath=normal?'none':'inset(0 0 max(0px,100% - 100svh) 0 round '+(1-zoom)*w*.026+'px)'
+   aperture.style.visibility=normal&&!calm?'hidden':'visible'
+   if(raf&&(t>=.43||calm)){cancelAnimationFrame(raf);raf=0}
+   if(t<1&&!raf){last=performance.now();paint(last)}
+ }
+ aperture.addEventListener('pointermove',e=>{
+   if(e.pointerType!=='mouse'||calm)return
+   px=(e.clientX-w/2)*.037;py=(e.clientY-h/2)*.037
  })
- field.style.backgroundColor='rgb('+(241-228*dim)+','+(246-219*dim)+','+(251-205*dim)+')'
- const normal=calm||t===1
- sheet.style.visibility=normal||flip>=.5?'visible':'hidden'
- sheet.style.pointerEvents=normal?'auto':'none'
- sheet.style.transform=normal?'none':'translate3d(0,'+Math.min(0,H-r.bottom)+'px,0) scale('+(ratio+(1-ratio)*zoom)+') perspective(2600px) rotateY('+(180*(1-flip))+'deg)'
- sheet.style.clipPath=normal?'none':'inset(0 0 max(0px, 100% - 100svh) 0 round '+(1-zoom)*ww*.047+'px)'
- aperture.style.visibility=normal&&!calm?'hidden':'visible'
- if(t===1){cancelAnimationFrame(coverFrame);coverFrame=0}
- else if(t>=.515||!coverFrame||calm)startFlight()
-}
-aperture.addEventListener('pointermove',e=>{
- if(e.pointerType!=='mouse'||calm)return
- driftX=(e.clientX-ww/2)*.055;driftY=(e.clientY-hh/2)*.055
-})
+ return render
+})()
+
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
 $('#introMotion').onclick=()=>$('#motion').click()
-jump.onclick=()=>{if(calm)$('#profile').scrollIntoView();else scrollTo({top:cover.offsetTop+.255*(cover.offsetHeight-aperture.clientHeight),behavior:'smooth'})}
-
+jump.onclick=()=>{if(calm)$('#profile').scrollIntoView();else scrollTo({top:cover.offsetTop+.254*(cover.offsetHeight-aperture.clientHeight),behavior:'smooth'})}
 function draw(){
  renderCover()
  collections()
