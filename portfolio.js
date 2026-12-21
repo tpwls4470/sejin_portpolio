@@ -284,13 +284,13 @@ let totals={youtube:{views:2500000,followers:3770,date:'2026-12-19'},instagram:{
 const number=n=>n.toLocaleString('ko-KR'),views=n=>Number((n/10000).toFixed(1))+'만'
 function renderStats(){
  const {youtube:y,instagram:i,tiktok:t}=totals,rows=all('.stat')
- $('#combined').textContent=views(y.views+i.views)
+ $('#headlineViews').textContent=$('#combined').textContent=views(y.views+i.views)
  ;[y,i,t].forEach((v,k)=>{
  rows[k].querySelector('b').textContent=k===2?'좋아요 '+number(v.likes)+'개':views(v.views)+' 조회'
  rows[k].querySelector('span').textContent=(k?'팔로워 ':'구독자 약 ')+number(v.followers)+'명'
  if(k<2)rows[k].querySelector('u').style.setProperty('--w',100*v.views/Math.max(1,y.views,i.views)+'%')
  })
- $('.metrics .note').textContent='집계 기준일　YouTube '+y.date+' · Instagram '+i.date+' · TikTok '+t.date+'　/　합산 조회수는 유튜브와 인스타그램 기준입니다.'
+ $('.metrics .note').textContent='집계일　'+([...new Set([y.date,i.date,t.date])].length===1?y.date:'YouTube '+y.date+' · Instagram '+i.date+' · TikTok '+t.date)
 }
 async function refreshStats(){
  try{
@@ -306,30 +306,58 @@ async function refreshStats(){
 }
 renderStats();refreshStats();setInterval(()=>{if(!document.hidden)refreshStats()},3600000)
 const popPhotos=Array.from({length:6},(_,i)=>'folio/pop-'+i+'.webp')
-const demo=$('#screen2')
-demo.innerHTML='<div class="popDemo"><div class="demoTitle">SEONGSU POP</div><figure><img alt=""><figcaption></figcaption></figure><div class="demoControls"><button aria-label="이전 브랜드">←</button><span aria-live="polite"></span><button aria-label="다음 브랜드">→</button></div><a href="'+studies[2][6]+'" target="_blank" rel="noopener">성수팝 열기 ↗</a></div><span>브랜드 미리보기 · 좌우로 넘겨보세요</span>'
-const demoNames=['RIOT GAMES','CHAMPION','ALIEXPRESS','ROM&ND','VODANA','안경:수(秀)']
-let slideIndex=1,startX
-function brandSlide(delta){
- slideIndex=(slideIndex+delta+6)%6
- const photo=demo.querySelector('img')
- photo.src=popPhotos[slideIndex];photo.alt=demoNames[slideIndex]+' 브랜드 사진'
- demo.querySelector('figcaption').textContent=demoNames[slideIndex]
- demo.querySelector('.demoControls span').textContent='0'+(slideIndex+1)+' / 06'
- if(delta&&!calm)photo.animate([{transform:'translateX('+delta*18+'%) scale(1.1)',opacity:.3},{transform:'none',opacity:1}],{duration:400,easing:'ease-out'})
+$('#screen2').innerHTML='<a href="'+studies[2][6]+'" target="_blank" rel="noopener" aria-label="성수팝 앱 열기"><div class="mobileHome"></div><small>2026.11.25 기준 · 성수팝 열기 ↗</small></a>'
+const previews=all('.mobileHome')
+const sendState=node=>node.querySelector('iframe')?.contentWindow?.postMessage({kind:'portfolio',play:node.dataset.visible==='true'&&!calm},location.origin)
+const homeObserver=new IntersectionObserver(items=>items.forEach(({target,isIntersecting})=>{
+ target.dataset.visible=String(isIntersecting)
+ if(isIntersecting&&!target.firstElementChild){
+ const frame=document.createElement('iframe')
+ frame.title='성수팝 모바일 홈 · 2026.11.25'
+ frame.tabIndex=-1
+ frame.src='preview/seongsu.html?v=11'
+ frame.onload=()=>sendState(target)
+ target.append(frame)
+ fit(target)
+ }
+ sendState(target)
+}))
+previews.forEach(el=>{observer.observe(el);homeObserver.observe(el)})
+let effects
+function motionDesign(){
+ previews.forEach(sendState)
+ if(!window.gsap||!window.ScrollTrigger)return
+ gsap.registerPlugin(ScrollTrigger)
+ effects?.revert()
+ if(calm)return
+ effects=gsap.context(()=>{
+ const introMotion=gsap.timeline({defaults:{ease:'power3.out'}})
+ introMotion.from('.openingText small',{y:14,opacity:0,duration:.55})
+ .from('.openingText h1 b',{yPercent:115,duration:.95,stagger:.13},.09)
+ .from('.floatWrap',{rotationY:-55,rotationZ:-14,scale:.7,opacity:0,duration:1.22},.05)
+ .from('.ellipses i',{scale:.3,opacity:0,duration:.92,stagger:.13},.15)
+ .from('.impactLink,.previewLabel',{opacity:0,y:18,stagger:.09,duration:.68},.69)
+ gsap.to('.ellipses',{rotation:360,duration:65,ease:'none',repeat:-1})
+ gsap.to('.floatWrap',{y:-11,duration:2.6,ease:'sine.inOut',repeat:-1,yoyo:true})
+ gsap.timeline({scrollTrigger:{trigger:'.opening',start:'top top',end:'bottom 10%',scrub:.42}})
+ .to('.openingText',{yPercent:-42,opacity:0,ease:'power1.in'},0)
+ .to('.orbitArt',{yPercent:19,rotation:-8,scale:.82,ease:'none'},0)
+ .to('.ellipses i',{scale:1.5,opacity:0,stagger:.03},0)
+ gsap.from('#results .total',{scale:.7,xPercent:-5,opacity:0,transformOrigin:'left',scrollTrigger:{trigger:'#results',start:'top 92%',end:'top 28%',scrub:.35}})
+ for(const group of all('.studyBody')){
+ gsap.from(group.querySelectorAll('.route>div,.matrix tr'),{y:18,opacity:0,duration:.52,stagger:.085,ease:'power2.out',scrollTrigger:{trigger:group.querySelector('.route'),start:'top 94%',once:true}})
+ }
+ for(const scene of all('.showroom')){
+ gsap.from(scene.querySelectorAll('.choice button'),{x:-28,opacity:0,stagger:.07,duration:.55,scrollTrigger:{trigger:scene,start:'top 88%',once:true}})
+ gsap.from(scene.querySelector('.single'),{clipPath:'inset(0 0 92% 0)',duration:.92,ease:'power3.out',scrollTrigger:{trigger:scene.querySelector('.single'),start:'top 92%',once:true}})
+ }
+ })
+ ScrollTrigger.refresh()
 }
-demo.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>brandSlide(i?1:-1))
-demo.querySelector('figure').ontouchstart=e=>startX=e.touches[0].clientX
-demo.querySelector('figure').ontouchend=e=>{const d=startX-e.changedTouches[0].clientX;if(Math.abs(d)>35)brandSlide(Math.sign(d))}
-brandSlide(0)
-
-const displayWorks=[
- ['메타 AI 글래스','art/p4.webp','details'],['겨울 안국','folio/news22.webp','news'],['스트레스룸','folio/image1.webp','case5'],['교촌','art/p0.webp','details'],['예술인경력정보시스템','https://tpwls4470.github.io/teamproject/assets/artists-singer.webp','case3'],['스탠리','art/p5.webp','details'],['성수팝',popPhotos[1],'case0'],['파이브가이즈','five','work'],['나랑드사이다','art/p1.webp','details'],['서울와인','https://tpwls4470.github.io/wine/assets/purpose-2.png','case2'],['로지텍','art/p3.webp','details'],['다이슨','art/dyson.webp','work'],['카스','art/p6.webp','details'],['겨울 국내 여행지','folio/news28.webp','news'],['한정선','b5','banners']]
-$('#ribbon').innerHTML=displayWorks.map(([name,src,to])=>'<a class="tile" href="#'+to+'"><img alt="" '+(src.includes('/')?'src="'+src+'"':'data-k="'+src+'"')+'><span>'+name+' ↗</span></a>').join('')
-const tiles=all('.tile'),brand='<div class="mark">SEONGSU<b>POP</b></div>'
+const brand='<div class="mark">SEONGSU<b>POP</b></div>'
 $('#case0 .studyBody').id='popInfo'
 $('#case0 .studyHead').insertAdjacentHTML('afterend','<div id="popfilm"><div class="stage"><div class="eyebrow"><span>SEONGSU POP</span><span id="popStep"></span></div><div class="handset">'+brand+'</div><div id="cube" aria-hidden="true">'+popPhotos.map((src,i)=>'<div class="facet" style="background:'+['#16633f','#18492d','#26734b','#145033','#328357','#195532'][i]+'"><img src="'+src+'" alt="">'+brand+'</div>').join('')+'</div><div class="popCaption"></div><a class="skip" href="#popInfo">설계 과정 ↓</a></div></div>')
-const film=$('#popfilm'),cube=$('#cube'),faces=all('.facet'),phone=$('.handset'),portal=$('#portal')
+const film=$('#popfilm'),cube=$('#cube'),faces=all('.facet'),phone=$('.handset')
 const stage=film.firstElementChild
 stage.insertAdjacentHTML('afterbegin','<div class="halo" aria-hidden="true"></div><div aria-hidden="true" class="orbitBox"><i></i><i></i><i></i></div><div class="sparkField" aria-hidden="true">'+Array.from({length:72},(_,n)=>'<i style="left:'+((n*67.731)%100)+'%;top:'+((n*n*1.717+n*23)%100)+'%;--s:'+(2+n%5)+'px"></i>').join('')+'</div><div class="ripple" aria-hidden="true"></div>')
 const rings=all('.orbitBox i'),spark=$('.sparkField'),halo=$('.halo'),pulse=$('.ripple')
@@ -350,29 +378,8 @@ function lightScene(t,fold,into){
  })
 }
 const ease=x=>x*x*(3-2*x),phase=(x,l,r)=>ease(clamp((x-l)/(r-l)))
-let drift=0,targetDrift=0
-$('.intro').addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!calm){targetDrift=(e.clientX/innerWidth-.5)*1.3;refresh()}})
-$('.intro').addEventListener('pointerleave',()=>{targetDrift=0;refresh()})
-function exhibit(a){
+function exhibit(){
  const narrow=innerWidth<761
- if(intro.getBoundingClientRect().bottom>=0||calm){
- drift+=(targetDrift-drift)*.11
- if(Math.abs(targetDrift-drift)>.003&&!calm)refresh()
- const cut=phase(a,.54,.98)
- tiles.forEach((tile,i)=>{
- let d=i-6+4.75*phase(a,0,.79)+(calm?0:drift)
- let side=Math.abs(d)
- tile.style.transform='translate(-50%,-50%) translate3d('+(d*100)+'%,'+(-side*side*4+12*cut)+'%,'+(-side*side*4.3)+'vw) rotateY('+(-d*16)+'deg) rotateZ('+(-d*4.4)+'deg) scale('+(1+cut*.6)+')'
- tile.style.opacity=clamp((narrow?2.4:3.85)-side)
- tile.inert=side>(narrow?1.25:2.55)||cut>.15
- })
- $('.mast').style.transform='translateY('+(-a*75)+'%) scale('+(1+a*.55)+')'
- $('.mast').style.opacity=1-phase(a,.18,.65)
- $('.foot').style.opacity=1-phase(a,0,.24)
- portal.style.clipPath='circle('+(cut*94)+'% at 50% 62%)'
- portal.firstElementChild.style.transform='scale('+(1.7-cut*.7)+')'
- portal.lastElementChild.style.opacity=phase(cut,.32,.86)
- }
  const r=film.getBoundingClientRect()
  if(!calm&&(r.top>innerHeight||r.bottom<0))return
  const t=calm?1:clamp((progress(film)-.035)/.89),fold=phase(t,.04,.37),logo=phase(t,.44,.62),into=phase(t,.67,.905),finish=phase(t,.86,.975)
@@ -398,12 +405,11 @@ function exhibit(a){
  film.style.setProperty('--run',t*100+'%')
 }
 
-const photos=all('.photo'),chapters=all('article'),frames=all('.frames img'),links=all('nav a'),intro=$('.intro'),story=$('.story'),work=$('.work')
+const photos=all('.photo'),chapters=all('article'),frames=all('.frames img'),links=all('nav a'),story=$('.story'),work=$('.work')
 const clamp=x=>Math.max(0,Math.min(1,x)),progress=el=>clamp(-el.getBoundingClientRect().top/Math.max(1,el.offsetHeight-el.firstElementChild.offsetHeight))
 function draw(){
  collections()
- let a=calm?0:progress(intro),w=innerWidth<761
- exhibit(a)
+ exhibit()
  const s=calm?0:clamp((progress(story)-.09)/.82)*2
  story.style.setProperty("--chapter",s*50+"%")
  frames.forEach((el,i)=>{el.style.clipPath='inset('+(i?100*(1-clamp((s-i+.8)/.6)):0)+'% 0 0 0)';el.style.transform='scale('+(1+.12*clamp(s-i))+')'})
@@ -413,7 +419,7 @@ function draw(){
 }
 let scheduled=false
 function refresh(){if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;draw()})}}
-function mode(){document.body.classList.toggle('calm',calm);document.documentElement.style.scrollBehavior=calm?'auto':'smooth';$('#motion').textContent=calm?'모션 켜기':'모션 끄기';draw()}
+function mode(){document.body.classList.toggle('calm',calm);document.documentElement.style.scrollBehavior=calm?'auto':'smooth';$('#motion').textContent=calm?'모션 켜기':'모션 끄기';draw();motionDesign()}
 $('#motion').onclick=()=>{let el=all('main section').find(x=>x.getBoundingClientRect().bottom>100);calm=!calm;mode();if(el)el.scrollIntoView({behavior:'instant'})}
 mode();addEventListener('scroll',refresh,{passive:true});addEventListener('resize',refresh);addEventListener('pageshow',refresh)
 for(let i of [0,1,2])fetch('covers'+i+'.json').then(r=>r.json()).then(data=>{Object.assign(covers,data);hydrate()}).catch(async()=>{Object.assign(covers,await(full??=resources()));hydrate()})
