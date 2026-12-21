@@ -158,8 +158,8 @@ const menu=document.createElement('div');menu.className='caseMenu';host.append(m
  box.innerHTML='<div class="studyHead"><small>0'+(order+1)+' / 07　 '+d[1]+'</small><h3>'+d[0]+'</h3><p>'+d[2]+'</p></div><div class="studyBody"><div class="stickyArt"><div class="exhibit e'+i+'" id="screen'+i+'"></div></div><div class="studyCopy"><dl>'+['역할·팀','작업 기간','배포 상태'].map((x,k)=>'<dt>'+x+'</dt><dd>'+(k===1&&!d[4].startsWith('2026')?'2026. ':'')+d[k+3]+'</dd>').join('')+'</dl>'+['문제 발견','화면과 경험','서비스 구조','핵심 로직','어려움과 설계 결정','회고'].map((t,k)=>'<div class="insight"><b>'+(k===2&&i>=4?'플레이 흐름':t)+'</b><p>'+d[k+8]+'</p></div>').join('')+action+(i===0?' <a class="aux" target="_blank" rel="noopener" href="https://seoul-wine-admin-preview.vercel.app/admin/">관리자 미리보기 ↗</a>':'')+'</div></div>'
  host.append(box)
  const el=$('#screen'+i)
- if(i<2)compare(i,0);else if(i===2){el.innerHTML=frame(i,true)+'<b>사진 큐브 → 팝업 체험 → 성수 여권</b>';fit(el)}else playCase(i,0)
- if(i<3)observer.observe(el)
+ if(i<2)compare(i,0);else if(i===2)el.innerHTML="";else playCase(i,0)
+ if(i<2)observer.observe(el)
  box.querySelectorAll('.studyHead,.insight').forEach(x=>reveal.observe(x))
 })
 const caseLinks=all('.caseMenu a'),boxes=all('.study')
@@ -201,7 +201,24 @@ async function refreshStats(){
  }catch{}
 }
 renderStats();refreshStats();setInterval(()=>{if(!document.hidden)refreshStats()},3600000)
-const popPhotos=['5c70a5732dc8738715ba','f3bfa41b63c92683b14a','a285505ae334bd97eaab','4152e4e0faf322774216','9154bd01c6a7536a9cdb','d374fb7bd1ff521efc71'].map(x=>'https://seongsu-pop.vercel.app/assets/optimized-v14/'+x+'.webp')
+const popPhotos=Array.from({length:6},(_,i)=>'folio/pop-'+i+'.webp')
+const demo=$('#screen2')
+demo.innerHTML='<div class="popDemo"><div class="demoTitle">SEONGSU POP</div><figure><img alt=""><figcaption></figcaption></figure><div class="demoControls"><button aria-label="이전 브랜드">←</button><span aria-live="polite"></span><button aria-label="다음 브랜드">→</button></div><a href="'+studies[2][6]+'" target="_blank" rel="noopener">성수팝 열기 ↗</a></div><span>브랜드 미리보기 · 좌우로 넘겨보세요</span>'
+const demoNames=['RIOT GAMES','CHAMPION','ALIEXPRESS','ROM&ND','VODANA','안경:수(秀)']
+let slideIndex=1,startX
+function brandSlide(delta){
+ slideIndex=(slideIndex+delta+6)%6
+ const photo=demo.querySelector('img')
+ photo.src=popPhotos[slideIndex];photo.alt=demoNames[slideIndex]+' 브랜드 사진'
+ demo.querySelector('figcaption').textContent=demoNames[slideIndex]
+ demo.querySelector('.demoControls span').textContent='0'+(slideIndex+1)+' / 06'
+ if(delta&&!calm)photo.animate([{transform:'translateX('+delta*18+'%) scale(1.1)',opacity:.3},{transform:'none',opacity:1}],{duration:400,easing:'ease-out'})
+}
+demo.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>brandSlide(i?1:-1))
+demo.querySelector('figure').ontouchstart=e=>startX=e.touches[0].clientX
+demo.querySelector('figure').ontouchend=e=>{const d=startX-e.changedTouches[0].clientX;if(Math.abs(d)>35)brandSlide(Math.sign(d))}
+brandSlide(0)
+all('.bio,.bioWork>a').forEach(x=>reveal.observe(x))
 const displayWorks=[
  ['메타 AI 글래스','art/p4.webp','archive'],['겨울 안국','folio/news22.webp','archive'],['스트레스룸','folio/image1.webp','case5'],['교촌','art/p0.webp','archive'],['예술인경력정보시스템','https://tpwls4470.github.io/teamproject/assets/artists-singer.webp','case3'],['스탠리','art/p5.webp','archive'],['성수팝',popPhotos[1],'case0'],['파이브가이즈','five','work'],['나랑드사이다','art/p1.webp','archive'],['서울와인','https://tpwls4470.github.io/wine/assets/purpose-2.png','case2'],['로지텍','art/p3.webp','archive'],['다이슨','art/dyson.webp','work'],['카스','art/p6.webp','archive'],['겨울 국내 여행지','folio/news28.webp','archive'],['한정선','b5','archive']]
 $('#ribbon').innerHTML=displayWorks.map(([name,src,to])=>'<a class="tile" href="#'+to+'"><img alt="" '+(src.includes('/')?'src="'+src+'"':'data-k="'+src+'"')+'><span>'+name+' ↗</span></a>').join('')
@@ -209,6 +226,25 @@ const tiles=all('.tile'),brand='<div class="mark">SEONGSU<b>POP</b></div>'
 $('#case0 .studyBody').id='popInfo'
 $('#case0 .studyHead').insertAdjacentHTML('afterend','<div id="popfilm"><div class="stage"><div class="eyebrow"><span>SEONGSU POP</span><span id="popStep"></span></div><div class="handset">'+brand+'</div><div id="cube" aria-hidden="true">'+popPhotos.map((src,i)=>'<div class="facet" style="background:'+['#16633f','#18492d','#26734b','#145033','#328357','#195532'][i]+'"><img src="'+src+'" alt="">'+brand+'</div>').join('')+'</div><div class="popCaption"></div><a class="skip" href="#popInfo">설계 과정 ↓</a></div></div>')
 const film=$('#popfilm'),cube=$('#cube'),faces=all('.facet'),phone=$('.handset'),portal=$('#portal')
+const stage=film.firstElementChild
+stage.insertAdjacentHTML('afterbegin','<div class="halo" aria-hidden="true"></div><div aria-hidden="true" class="orbitBox"><i></i><i></i><i></i></div><div class="sparkField" aria-hidden="true">'+Array.from({length:72},(_,n)=>'<i style="left:'+((n*67.731)%100)+'%;top:'+((n*n*1.717+n*23)%100)+'%;--s:'+(2+n%5)+'px"></i>').join('')+'</div><div class="ripple" aria-hidden="true"></div>')
+const rings=all('.orbitBox i'),spark=$('.sparkField'),halo=$('.halo'),pulse=$('.ripple')
+function lightScene(t,fold,into){
+ const blast=phase(t,.32,.55),echo=phase(t,.77,.97)
+ const progress=t<.65?blast:echo
+ const strength=Math.sin(Math.PI*progress)
+ halo.style.transform='rotate('+(t*235)+'deg) scale('+(1+.28*strength)+')'
+ halo.style.opacity=.44+strength*.56
+ pulse.style.opacity=strength*.88
+ pulse.style.transform='scale('+(progress*4+.65)+')'
+ spark.style.transform='rotate('+((t-.5)*44)+'deg) scale('+(1+strength*.36)+')'
+ spark.style.opacity=.24+.6*strength
+ stage.style.setProperty('--sweep',(-155+310*phase(t,.44,.64))+'%')
+ rings.forEach((ring,i)=>{
+   ring.style.transform='rotate('+([-23,36,12][i]+t*[78,-53,35][i])+'deg) scale('+(1.34-.53*fold+.12*i-.48*into)+') scaleY('+(0.34+.09*i)+') rotate('+((i+1)*135+t*(i%2?-360:400))+'deg)'
+   ring.style.opacity=(.24+.59*fold)*(1-.85*into)
+ })
+}
 const ease=x=>x*x*(3-2*x),phase=(x,l,r)=>ease(clamp((x-l)/(r-l)))
 let drift=0,targetDrift=0
 $('.intro').addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!calm){targetDrift=(e.clientX/innerWidth-.5)*1.3;refresh()}})
@@ -236,11 +272,13 @@ function exhibit(a){
  const r=film.getBoundingClientRect()
  if(!calm&&(r.top>innerHeight||r.bottom<0))return
  const t=calm?1:clamp((progress(film)-.035)/.89),fold=phase(t,.04,.37),logo=phase(t,.44,.62),into=phase(t,.67,.905),finish=phase(t,.86,.975)
+ lightScene(t,fold,into)
  const x=fold*(-23+8*logo)*(1-into),y=fold*(-35-290*phase(t,.34,.76)-35*into)
- cube.style.transform='rotateX('+x+'deg) rotateY('+y+'deg) scale('+((.64+.36*fold)*(1-.99*into))+')'
+ cube.style.transform='rotateX('+x+'deg) rotateY('+y+'deg) scale('+((.64+.36*fold+.075*Math.sin(phase(t,.29,.5)*Math.PI))*(1-.99*into))+')'
  cube.style.visibility=into>.995?'hidden':'visible'
  faces.forEach((face,i)=>{
  let col=i%3-1,row=i<3?-1:1
+ face.style.backfaceVisibility=fold>.98?"hidden":"visible"
  const open=1-fold, ry=[0,90,180,-90,0,0][i],rx=[0,0,0,0,90,-90][i]
  face.style.transform='translate3d('+(col*open*(narrow?109:134))+'%,'+(row*open*(narrow?80:62))+'%,0) rotateZ('+(open*[5,-6,8,-7,4,-4][i])+'deg) rotateX('+(rx*fold)+'deg) rotateY('+(ry*fold)+'deg) translateZ(calc(var(--edge) * '+(.5*fold)+'))'
  face.firstElementChild.style.opacity=1-logo
