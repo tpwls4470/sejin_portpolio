@@ -39,19 +39,6 @@ document.addEventListener('keydown',e=>{if(modal.open&&$('#pager').children.leng
 let calm=matchMedia('(prefers-reduced-motion: reduce)').matches,selected=-1,manual=0
 const reveal=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');if(!e.target.matches('.stat'))e.target.classList.add('appear');reveal.unobserve(e.target)}}),{threshold:.06})
 all('.stat,.about h2,.archive h2,.metrics h2,.entry').forEach(x=>reveal.observe(x))
-function filter(j){
- all('.filters button').forEach((b,i)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',i===j)})
- $('.grid').replaceChildren()
- for(let [k,t,f=1] of pieces){
- if(j&&j!==f)continue
- let b=document.createElement('button');b.className='post '+(['b2','b6'].includes(k)?'wide':k==='b10'?'tall':f===3?'card':f===2?'detail':'')
- b.innerHTML='<figure><img alt="" data-k="'+k+'"></figure><b>'+t+' ↗</b>'
- if(f===2){let im=b.querySelector('img');im.loading='lazy';im.src='art/p'+k[1]+'.webp'}
- if(f===3){const im=b.querySelector('img'),size=series[+k][1].length;im.loading='lazy';im.src=artPath('news'+series[+k][1][0]);if(size>1)b.querySelector('figure').insertAdjacentHTML('beforeend','<i>'+size+'장</i>')}
- if(k==='b2'||k==='b6')b.querySelector('img').src=artPath(k)
- b.onclick=()=>f===3?showNews(+k):openArt(k,t);$('.grid').append(b);reveal.observe(b)
- }hydrate()
-}
 const studies=[
 ['서울와인','웹 리디자인 · 납품 진행 중','선물할 와인을 고를 때, 품종부터 알아야 할까?','UX/UI 기획 · 프런트엔드 · 관리자 설계','고객 웹 12.01–03 / 관리자 12.16–17','고객 웹 공개 · 관리자 체험판','https://tpwls4470.github.io/wine/','사이트 보기',
 '가격과 종류가 한꺼번에 보이고, 국가를 고르면 선택해 둔 와인 종류가 풀렸습니다. 선물을 준비하는 사람에게는 예산과 용도가 더 쉬운 출발점이었습니다.',
@@ -172,10 +159,107 @@ function highlight(){
 }
 addEventListener('scroll',highlight,{passive:true});highlight()
 
-pieces.splice(3,0,...series.map(([title],i)=>[String(i),title,3]))
-labels.forEach((l,i)=>{let b=document.createElement('button');b.textContent=l;b.onclick=()=>filter(i);$('.filters').append(b)})
-filter(0)
-projects.forEach(([k,t],i)=>{let b=document.createElement('button');b.className='cover';b.dataset.id=k;b.innerHTML='<img data-k="'+k+'" alt="'+t+'"><span>'+(i>2?'사이트 보기':i===1?'체험하기':'전체 시안')+' ↗</span>';if(i>2)b.querySelector('img').src=i===3?'art/dyson.webp':sites[i]+'assets/01_hero_meta_ai_glasses.webp';b.onclick=()=>i!==selected?go(i):i>2?window.open(sites[i],'_blank','noopener'):openArt(k,t);$('.deck').append(b)})
+const detailArea=$('#details'),rail=$('.productRail'),wall=$('.posterWall'),desk=$('.newsDesk')
+let activeProduct=-1,manualProduct=0,newsIndex=-1
+function showProduct(index){
+ manualProduct=(index+7)%7
+ if(calm){draw();return}
+ const distance=detailArea.offsetHeight-detailArea.firstElementChild.offsetHeight
+ window.scrollTo({top:scrollY+detailArea.getBoundingClientRect().top+distance*(.06+.88*manualProduct/6),behavior:'smooth'})
+}
+all('#details .arrows button').forEach(b=>b.onclick=()=>showProduct(activeProduct+Number(b.dataset.dir)))
+detailNames.forEach((name,i)=>{
+ const b=document.createElement('button')
+ b.className='detailPanel';b.innerHTML='<img loading="lazy" src="art/p'+i+'.webp" alt="'+name+'"><span>전체 보기 ↗</span>'
+ b.onclick=()=>i===activeProduct?openArt('d'+i,name):showProduct(i)
+ rail.append(b)
+})
+const products=all('.detailPanel')
+let initialX
+rail.ontouchstart=e=>initialX=e.touches[0].clientX
+rail.ontouchend=e=>{const dx=initialX-e.changedTouches[0].clientX;if(Math.abs(dx)>50)showProduct(activeProduct+Math.sign(dx))}
+const posterOrder=['b5','b4','b7','b2','b10','b0','b8','b1','b3','b6','b9']
+posterOrder.forEach((key,i)=>{
+ const title=pieces.find(x=>x[0]===key)[1],wide=key==='b2'||key==='b6'
+ const button=document.createElement('button')
+ button.className='post '+(wide?'wide':key==='b10'?'tall':'')
+ button.innerHTML='<figure><img alt="" '+(wide?'src="'+artPath(key)+'"':'data-k="'+key+'"')+'></figure><b>'+title+' ↗</b>'
+ button.onclick=()=>openArt(key,title)
+ wall.append(button)
+})
+const posters=all('.posterWall .post')
+series.forEach(([title,images],i)=>{
+ let b=document.createElement('button')
+ b.innerHTML='<span>0'+(i+1)+'</span><b>'+title+'</b><span>'+images.length+'장　↗</span>'
+ b.onclick=()=>showNews(i)
+ b.onpointerenter=()=>focusNews(i)
+ b.onfocus=()=>focusNews(i)
+ $('.newsList').append(b)
+ let c=document.createElement('button')
+ c.innerHTML='<img loading="lazy" src="'+artPath('news'+images[0])+'" alt="'+title+'">'
+ c.onclick=()=>showNews(i)
+ $('.newsFan').append(c)
+})
+const fan=all('.newsFan button'),newsRows=all('.newsList button')
+function focusNews(index){
+ newsIndex=index
+ newsRows.forEach((b,k)=>b.classList.toggle('current',k===index))
+ fan.forEach((c,i)=>{
+ const d=(i-index+9)%9
+ c.style.zIndex=10-d;c.inert=!!d;c.style.opacity=d<4?1:0
+ c.style.transform='translate(-50%,-50%) translate3d('+(d%2?-d*6:d*6)+'%,'+d*1+'%,'+(-d*22)+'px) rotate('+(d%2?-d*6:d*6)+'deg)'
+ })
+}
+focusNews(0)
+const cv=$('.resume'),cvBlocks=all('.cvGrid>div'),person=$('.portrait')
+function collections(){
+ const r=detailArea.getBoundingClientRect()
+ if(calm||r.bottom>0&&r.top<innerHeight){
+ const p=calm?manualProduct:clamp((progress(detailArea)-.06)/.88)*6
+ const idx=Math.round(p)
+ products.forEach((b,i)=>{
+ const d=i-p,k=Math.abs(d)
+ b.style.transform='translate(-50%,-50%) translate3d('+(d*107)+'%,'+(k*k*5)+'%,'+(-k*135)+'px) rotateY('+(-d*21)+'deg) rotateZ('+(d*3)+'deg)'
+ b.style.zIndex=9-Math.round(k*2);b.style.opacity=clamp(1-k*.31);b.tabIndex=idx===i?0:-1;b.style.visibility=k>3?'hidden':'visible'
+ if(!calm&&b.firstElementChild.dataset.long)b.firstElementChild.style.transform='translateY('+(-Math.min(1,Math.max(0,-d*1.65))*65)+'%)'
+ else b.firstElementChild.style.transform=''
+ })
+ if(activeProduct!==idx){
+ activeProduct=idx;$('#productName').textContent=detailNames[idx]+' ↗';$('#productIndex').textContent='0'+(idx+1)+' / 07'
+ $('#productName').onclick=()=>openArt('d'+idx,detailNames[idx])
+ const img=products[idx].firstElementChild
+ if(!img.dataset.long){const fullImage=new Image();fullImage.onload=()=>{img.src=fullImage.src;img.dataset.long='true';refresh()};fullImage.src='art/d'+idx+'.webp'}
+ }
+ $('.readout i').style.transform='scaleX('+((1+p)/7)+')'
+ }
+ const v=cv.getBoundingClientRect()
+ if(calm||v.bottom>0&&v.top<innerHeight){
+ const t=calm?1:phase(1-v.top/innerHeight,.04,.64)
+ person.style.transform='perspective(900px) rotateY('+(-70*(1-t))+'deg) scale('+(.8+.2*t)+')'
+ cvBlocks.forEach((el,i)=>{const q=calm?1:phase(1-v.top/innerHeight,.04+i*.075,.47+i*.075);el.style.opacity=q;el.style.transform='translateY('+(1-q)*70+'px)'})
+ }
+ const wr=wall.getBoundingClientRect()
+ if(calm||wr.bottom>0&&wr.top<innerHeight){
+ posters.forEach((b,i)=>{
+ const t=calm?1:phase(1-(b.offsetTop+wr.top)/innerHeight,0,.38)
+ b.style.setProperty('--show',t)
+ b.style.setProperty('--sign',i%2?1:-1)
+ })
+ }
+ const nr=desk.getBoundingClientRect()
+ if(!calm&&nr.top<innerHeight&&nr.bottom>0&&!desk.matches(':hover,:focus-within')){
+ const n=Math.round(clamp((innerHeight*.6-nr.top)/nr.height)*8)
+ if(newsIndex!==n)focusNews(n)
+ }
+}
+
+const navBtn=$('#navBtn'),mainNav=$('#mainNav')
+function toggleNav(open){navBtn.setAttribute('aria-expanded',open);mainNav.classList.toggle('show',open)}
+navBtn.onclick=()=>toggleNav(!mainNav.classList.contains('show'))
+document.addEventListener('click',e=>{if(e.target!==navBtn)toggleNav(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleNav(false)})
+const sequence=[1,3,4,0,2];projects.splice(0,5,...sequence.map(i=>projects[i]));sites.splice(0,5,...sequence.map(i=>sites[i]));
+projects.forEach(([k,t],i)=>{let b=document.createElement('button');const external=k==='dy'||k==='meta';b.className='cover';b.dataset.id=k;b.innerHTML='<img data-k="'+k+'" alt="'+t+'"><span>'+(external?'사이트 보기':k==='five'?'체험하기':'전체 시안')+' ↗</span>';if(external)b.querySelector('img').src=k==='dy'?'art/dyson.webp':sites[i]+'assets/01_hero_meta_ai_glasses.webp';b.onclick=()=>i!==selected?go(i):external?window.open(sites[i],'_blank','noopener'):openArt(k,t);$('.deck').append(b)})
 let totals={youtube:{views:2500000,followers:3770,date:'2026-12-19'},instagram:{views:1150000,followers:1000,date:'2026-12-19'},tiktok:{followers:600,likes:5555,date:'2026-12-19'}}
 const number=n=>n.toLocaleString('ko-KR'),views=n=>Number((n/10000).toFixed(1))+'만'
 function renderStats(){
@@ -218,9 +302,9 @@ demo.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>brandSlide(i?1:-1))
 demo.querySelector('figure').ontouchstart=e=>startX=e.touches[0].clientX
 demo.querySelector('figure').ontouchend=e=>{const d=startX-e.changedTouches[0].clientX;if(Math.abs(d)>35)brandSlide(Math.sign(d))}
 brandSlide(0)
-all('.bio,.bioWork>a').forEach(x=>reveal.observe(x))
+
 const displayWorks=[
- ['메타 AI 글래스','art/p4.webp','archive'],['겨울 안국','folio/news22.webp','archive'],['스트레스룸','folio/image1.webp','case5'],['교촌','art/p0.webp','archive'],['예술인경력정보시스템','https://tpwls4470.github.io/teamproject/assets/artists-singer.webp','case3'],['스탠리','art/p5.webp','archive'],['성수팝',popPhotos[1],'case0'],['파이브가이즈','five','work'],['나랑드사이다','art/p1.webp','archive'],['서울와인','https://tpwls4470.github.io/wine/assets/purpose-2.png','case2'],['로지텍','art/p3.webp','archive'],['다이슨','art/dyson.webp','work'],['카스','art/p6.webp','archive'],['겨울 국내 여행지','folio/news28.webp','archive'],['한정선','b5','archive']]
+ ['메타 AI 글래스','art/p4.webp','details'],['겨울 안국','folio/news22.webp','news'],['스트레스룸','folio/image1.webp','case5'],['교촌','art/p0.webp','details'],['예술인경력정보시스템','https://tpwls4470.github.io/teamproject/assets/artists-singer.webp','case3'],['스탠리','art/p5.webp','details'],['성수팝',popPhotos[1],'case0'],['파이브가이즈','five','work'],['나랑드사이다','art/p1.webp','details'],['서울와인','https://tpwls4470.github.io/wine/assets/purpose-2.png','case2'],['로지텍','art/p3.webp','details'],['다이슨','art/dyson.webp','work'],['카스','art/p6.webp','details'],['겨울 국내 여행지','folio/news28.webp','news'],['한정선','b5','banners']]
 $('#ribbon').innerHTML=displayWorks.map(([name,src,to])=>'<a class="tile" href="#'+to+'"><img alt="" '+(src.includes('/')?'src="'+src+'"':'data-k="'+src+'"')+'><span>'+name+' ↗</span></a>').join('')
 const tiles=all('.tile'),brand='<div class="mark">SEONGSU<b>POP</b></div>'
 $('#case0 .studyBody').id='popInfo'
@@ -302,6 +386,7 @@ let touchX
 $('.deck').ontouchstart=e=>touchX=e.touches[0].clientX
 $('.deck').ontouchend=e=>{let dx=touchX-e.changedTouches[0].clientX;if(Math.abs(dx)>50)step(Math.sign(dx))}
 function draw(){
+ collections()
  let a=calm?0:progress(intro),w=innerWidth<761
  exhibit(a)
  const s=calm?0:clamp((progress(story)-.09)/.82)*2
@@ -310,7 +395,7 @@ function draw(){
  chapters.forEach((el,i)=>{let delta=i-s,visible=calm||Math.round(s)===i;el.inert=!visible;el.style.opacity=calm?1:clamp((.64-Math.abs(delta))*3);el.style.transform='translateY('+(calm?0:delta*65)+'px)'})
  let p=calm?manual:clamp((progress(work)-.08)/.84)*(projects.length-1)
  slides.forEach((el,i)=>{let d=i-p;el.style.pointerEvents=Math.abs(d)<1.45?'auto':'none';el.style.transform='translateX(-50%) translate3d('+(d*98)+'%,0,'+(-Math.abs(d)*230)+'px) rotateY('+(-d*31)+'deg)';el.style.opacity=clamp(1-Math.abs(d)*.58);el.style.zIndex=10-Math.round(Math.abs(d)*4);el.tabIndex=i===Math.round(p)?0:-1})
- if(selected!==Math.round(p)){selected=Math.round(p);$('#counter').textContent='0'+(selected+1)+' / 05　·　개인 작업';$('#visit').href=sites[selected];$('#landingTitle').textContent=projects[selected][1];$('#description').textContent=projects[selected][2]}
+ if(selected!==Math.round(p)){selected=Math.round(p);work.style.setProperty('--tone',['#522237','#172535','#16465a','#442d43','#16453e'][selected]);work.firstElementChild.dataset.echo=projects[selected][1];if(!calm)$('#landingTitle').animate([{opacity:.1,transform:'translateY(22px)'},{opacity:1,transform:'none'}],{duration:480});$('#counter').textContent='0'+(selected+1)+' / 05　·　개인 작업';$('#visit').href=sites[selected];$('#landingTitle').textContent=projects[selected][1];$('#description').textContent=projects[selected][2]}
  document.documentElement.style.setProperty('--progress',100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)+'%')
  links.forEach(x=>{let r=$(x.hash).getBoundingClientRect();x.classList.toggle('active',r.top<160&&r.bottom>160)})
 }

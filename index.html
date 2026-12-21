@@ -122,8 +122,86 @@ body .stage .mark{font-size:calc(var(--edge)*.15)}.stage .popCaption{font-size:1
 @media(max-height:690px){.story .pin,.work .pin{min-height:685px}.popDemo{width:min(100%,260px)}}
 body .logo i,body .foot span,body .sub b,body .sub em,body .stage .mark,body .total span,body .post.card i{font-style:normal}.post.card i{letter-spacing:0}body .bioWork h3{line-height:1.3}.caseMenu{top:63px}.stage .handset{z-index:1}#popfilm .skip{z-index:6}.popCaption{pointer-events:none}body .stage .mark b{line-height:1}
 @media(max-width:760px){.caseMenu{top:53px}}
+
+#profile{background:#0c1626;padding:clamp(94px,8vw,155px) 0}
+.resume,.cvGrid,.newsDesk{display:grid;align-items:start}
+.resume{grid-template-columns:32% 60%;gap:8%;min-height:65svh}
+.portrait{width:min(72%,300px);aspect-ratio:3/4;background:#18283d;border:1px solid #46566c;position:relative}
+.portrait:after,.portrait:before{content:"";position:absolute;width:10%;aspect-ratio:1;border:2px solid #81ced3}
+.portrait:after{bottom:-1px;right:-1px;border-left:none;border-top:none}
+.portrait:before{top:-1px;left:-1px;border-right:none;border-bottom:none}
+.resume h2{font-size:clamp(35px,3.4vw,64px);margin:30px 0 12px}
+.resume small,.cvGrid h4{font-size:16px;color:#97dade;font-weight:500}
+.resume p{font-size:clamp(17px,1.2vw,20px);line-height:1.78;color:#ccd7e6;margin:6px 0 20px}
+.cvGrid{grid-template-columns:1fr 1fr;gap:5vw 4vw}
+.cvGrid>div{border-top:1px solid #455870;padding-top:20px;min-height:155px}
+.cvGrid h3{font-size:clamp(26px,2.2vw,44px);margin:0 0 28px;line-height:1.25}
+.cvGrid h3 small{display:block;margin-top:6px}
+.cvGrid strong{font-size:19px}
+.blank{min-height:40px}
+header nav{gap:1.7vw}
+#navBtn{display:none}
+.collection h2{font-size:clamp(39px,5vw,94px);margin:10px 0;line-height:1.12}
+.collection small{font-size:14px;letter-spacing:.1em}
+#details{height:440svh;background:radial-gradient(ellipse closest-side,#b5e3ee,#e5ebfa)}
+#details .pin{grid-template-rows:auto 1fr auto;padding-block:92px 5vh;gap:3vh}
+.productRail{position:relative;height:100%;perspective:1100px;touch-action:pan-y}
+.detailPanel,.newsFan button{position:absolute;top:50%;left:50%;overflow:hidden;box-shadow:0 20px 42px #08194333;background:#fff}
+.detailPanel{height:100%;width:min(35vw,43svh);border-radius:10px;display:block}
+.detailPanel img{position:absolute;top:0;left:0;width:100%;min-height:100%;object-fit:cover;object-position:top}
+.detailPanel span{position:absolute;bottom:16px;right:16px;border-radius:40px;padding:10px 18px;background:#081b30e8;color:white;font-size:16px}
+.readout{display:flex;gap:3vw;align-items:center;font-size:clamp(16px,1.6vw,25px)}
+.readout div{flex:1;background:#294d7833;height:3px}
+.readout i{display:block;height:100%;background:#294d78;transform-origin:left}
+#productName{font-weight:750;text-align:left}
+#banners,#news{padding:clamp(95px,9vw,158px) 0;overflow:clip}
+.posterWall{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:4vw 2vw;margin-top:4vw}
+.posterWall .tall{grid-row:span 2}
+.posterWall .post{min-width:0;transform:perspective(950px) translateX(calc((1 - var(--show,1))*var(--sign,1)*22%)) rotateX(calc((1 - var(--show,1))*38deg));clip-path:inset(0 0 calc(85% * (1 - var(--show,1))) 0);opacity:var(--show,1)}
+.posterWall .post:focus{clip-path:none;opacity:1;transform:none}
+#news{background:#101e35;color:white}
+#news small{color:#81ced3}
+.newsDesk{grid-template-columns:48% 48%;gap:4%;align-items:center;margin-top:40px}
+.newsFan{position:relative;perspective:1300px;height:clamp(420px,42vw,630px)}
+.newsFan button{width:min(62%,375px);aspect-ratio:4/5;transition:transform .68s cubic-bezier(.21,.86,.22,1.06),opacity .35s}
+.newsFan img{width:100%;height:100%;object-fit:contain;display:block}
+.newsList button{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:2vw;align-items:center;border-bottom:1px solid #ffffff36;text-align:left;padding:clamp(15px,1.4vw,27px) 0;transition:padding .35s,color .35s}
+.newsList span{font-size:15px}
+.newsList b{font-size:clamp(17px,1.45vw,25px)}
+.newsList .current{color:#92e4e6;padding-left:1.2vw}
+.work .pin{isolation:isolate;transition:background-color .6s;background-color:var(--tone,#132947)}
+.work .pin:before{content:attr(data-echo);position:absolute;white-space:nowrap;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-8deg);font-size:20vw;font-weight:900;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1px #ffffff50;z-index:-1}
+body:not(.calm) .mast h1{animation:openType 1s cubic-bezier(.2,.8,.3,1)}
+@keyframes openType{from{clip-path:inset(0 0 100%);translate:0 35px}to{clip-path:inset(0);translate:0 0}}
+body.calm #details{height:auto}
+.calm .productRail{height:60svh}
+.calm .newsFan button,.calm .work .pin{transition:none}
+@media(max-width:900px){
+#navBtn{display:block;margin-left:auto;margin-right:15px}
+header nav{display:none;position:absolute;top:100%;left:0;width:100%;padding:22px 6%;background:#f7faff;box-shadow:0 12px 25px #0a204026}
+header nav.show{display:grid;grid-template-columns:1fr 1fr;gap:0}
+header nav.show a{display:block;padding:14px 0;font-size:17px}
+.resume{display:block}
+.identity{margin-bottom:46px}
+.portrait{width:190px}
+.newsDesk{grid-template-columns:1fr;gap:16px}
+.newsFan{height:min(92vw,530px)}
+.newsFan button{width:min(64%,320px)}
+.detailPanel{width:64vw;max-width:390px}
+}
+@media(max-width:660px){
+.cvGrid{grid-template-columns:1fr;gap:24px}
+.cvGrid>div{min-height:120px}
+.cvGrid h3 small{display:inline;margin-left:10px}
+.posterWall{grid-template-columns:1fr 1fr;gap:28px 12px;grid-auto-flow:dense}
+.posterWall .tall{grid-column:1}
+.posterWall b{line-height:1.45}
+.newsList button{gap:14px}
+#details .pin{min-height:0;padding-block:80px 32px}
+.readout span{white-space:nowrap}
+}
 </style></head>
-<body id="top"><header><a class="logo" href="#top">SEJIN <i>Park</i></a><nav><a href="#results">성과</a><a href="#story">기획</a><a href="#profile">소개</a><a href="#about">작품</a><a href="#work">랜딩</a><a href="#archive">그래픽</a></nav><button id="motion">모션 끄기</button></header>
+<body id="top"><header><a class="logo" href="#top">SEJIN <i>Park</i></a><button id="navBtn" aria-expanded="false" aria-controls="mainNav">메뉴</button><nav id="mainNav"><a href="#results">성과</a><a href="#story">기획</a><a href="#profile">소개</a><a href="#about">작품</a><a href="#work">랜딩</a><a href="#details">상세페이지</a><a href="#banners">배너</a><a href="#news">카드뉴스</a></nav><button id="motion">모션 끄기</button></header>
 <main><section class="intro"><div class="pin">
 <div class="mast"><small>박세진　/　기획 · 디자인 · 퍼블리싱</small><h1>Sejin <i>Park</i></h1></div>
 <div id="ribbon" aria-label="대표 작품 바로가기"></div>
@@ -136,19 +214,20 @@ body .logo i,body .foot span,body .sub b,body .sub em,body .stage .mark,body .to
 <article><small>02 / 대표 에피소드 · 치킨 편</small><h2>“아빠, 눈 감아봐.”<br>조회수 22만 회</h2><p>아빠를 재우려는 이슬이의 진짜 목적은 몰래 치킨을 먹는 것. 다정하게 시작한 대화의 의미가 마지막 순간 바뀌도록 구성했습니다. 결말을 먼저 보여주지 않고 아이의 표정과 행동으로 궁금증을 이어갔습니다.</p><a class="cta" target="_blank" rel="noopener" href="https://www.youtube.com/shorts/8mgIGZVVTJM">치킨 편 보기 ↗</a></article>
 <article><small>03 / 반응 분석과 다음 기획</small><h2>어디에서 웃을지,<br>언제 보여줄지.</h2><p>플랫폼별로 조회수가 높은 편을 살피며 다음 소재를 골랐습니다. 첫 3초 안에 상황을 보여주고, 대사 직전에는 시선과 손짓으로 아이의 의도를 짐작할 수 있게 했습니다. </p><a class="cta" target="_blank" rel="noopener" href="https://www.youtube.com/@천방지축이슬이/shorts">쇼츠 모아보기 ↗</a></article>
 </div></div></div></section>
-<section id="profile"><div class="wrap profileGrid">
-<div class="bio"><small>ABOUT ME　/　박세진</small>
-<h2>무엇에 반응했는지,<br>다음 화면에 담습니다.</h2>
-<p>매일 영상을 한 편씩 만들며 시청자가 어떤 장면에서 웃는지 살폈습니다. 웹과 앱을 만들 때도 같은 질문에서 시작합니다. 처음 온 사람이 무엇을 보고, 어디를 누를까요?</p>
-<a class="githubMe" href="https://github.com/tpwls4470" target="_blank" rel="noopener">GitHub에서 작업 기록 보기 ↗</a></div>
-<div class="bioWork"><small>WORKING PROCESS　/　일하는 방식</small>
-<a href="#story"><span>01</span><div><h3>콘텐츠 기획과 검증</h3><p>손주를 그리워하는 시청자를 떠올리며 가족 이야기를 만들고, 채널별 반응을 다음 편의 소재와 첫 장면에 반영했습니다.</p><b>천방지축 이슬이</b></div><i>↗</i></a>
-<a href="#case0"><span>02</span><div><h3>서비스 기획과 UI/UX</h3><p>성수팝에서는 상품을 고르기 전에 브랜드를 체험할 수 있도록 사진 큐브와 스탬프 여권을 연결했습니다.</p><b>성수팝</b></div><i>↗</i></a>
-<a href="#case2"><span>03</span><div><h3>웹 디자인과 퍼블리싱</h3><p>와인을 고르는 고객과 상품을 등록하는 직원의 화면을 함께 설계하고, 직접 구현해 납품을 진행하고 있습니다.</p><b>서울와인</b></div><i>↗</i></a>
-<div class="toolSet">HTML · CSS · JavaScript · GitHub</div></div></div></section>
+<section id="profile"><div class="wrap resume"><div class="identity"><div class="portrait"></div><h2>박세진 <small>Sejin Park</small></h2><p>매일 한 편씩 영상을 올리고, 사람들이 어떤 장면에 반응하는지 살폈습니다. 웹과 앱을 설계할 때도 처음 온 사람이 무엇을 보고 어디를 누를지부터 생각합니다.</p></div><div class="cvGrid">
+<div><h3>About <small>기본 정보</small></h3><strong>박세진　Sejin Park</strong><p>웹 디자이너 · UI/UX 디자이너<br>서비스 기획자 · 웹 퍼블리셔</p><h4>Contact</h4><div class="blank"></div></div>
+<div><h3>Education <small>학력 · 교육</small></h3><div class="blank"></div></div>
+<div><h3>Certificate <small>자격증</small></h3><div class="blank"></div></div>
+<div><h3>Skills <small>기술과 도구</small></h3><strong>Design</strong><p>정보 구조 · 화면 설계 · 반응형 웹</p><strong>Frontend</strong><p>HTML · CSS · JavaScript</p><strong>Tools</strong><p>Git · GitHub</p></div>
+</div></div></section>
 <section id="about" class="wrap about"><small>CASE STUDIES　/　웹 · 앱 · 게임</small><h2>프로젝트별 설계 과정</h2></section>
 <section id="work" class="work"><div class="pin"><div class="wrap bar"><h2>Landing Pages</h2><div class="arrows"><button aria-label="이전 작품" onclick="step(-1)">←</button><button aria-label="다음 작품" onclick="step(1)">→</button></div></div><div class="deck"></div><div class="wrap info"><div><small id="counter"></small><h3 id="landingTitle"></h3></div><div><p id="description"></p><a id="visit" target="_blank" rel="noopener">사이트 보기 ↗</a></div></div></div></section>
-<section id="archive" class="wrap archive"><small>그래픽 디자인 / 개인 작업</small><h2>Visual Archive</h2><div class="filters"></div><div class="grid"></div></section></main>
+<div id="archive"></div>
+<section id="details" class="collection"><div class="pin">
+<div class="wrap bar"><div><small>01　/　PRODUCT DESIGN</small><h2>상세페이지</h2></div><div class="arrows"><button aria-label="이전 상세페이지" data-dir="-1">←</button><button aria-label="다음 상세페이지" data-dir="1">→</button></div></div>
+<div class="productRail"></div><div class="wrap readout"><button id="productName"></button><div><i></i></div><span id="productIndex"></span></div></div></section>
+<section id="banners" class="collection"><div class="wrap"><small>02　/　CAMPAIGN DESIGN</small><div class="bar"><h2>배너 디자인</h2><span>11 works</span></div><div class="posterWall"></div></div></section>
+<section id="news" class="collection"><div class="wrap"><small>03　/　SOCIAL CONTENT</small><h2>카드뉴스</h2><div class="newsDesk"><div class="newsFan"></div><div class="newsList"></div></div></div></section></main>
 <footer><strong>Sejin Park</strong><a href="https://github.com/tpwls4470" target="_blank" rel="noopener">GitHub ↗</a><a href="#top">처음으로 ↑</a></footer>
 <dialog><div class="bar"><b id="title"></b><button onclick="modal.close()">닫기 ×</button></div><div id="media"></div><div id="pager"></div></dialog>
-<script src="portfolio.js?v=8"></script></body></html>
+<script src="portfolio.js?v=9"></script></body></html>
