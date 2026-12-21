@@ -141,7 +141,7 @@ function syncPlay(target){
  const f=document.createElement('iframe')
  f.title=target.dataset.name+' 자동 플레이';f.tabIndex=-1;f.allow='autoplay'
  const aquarium=target.dataset.game==='0'&&!window.WebGLRenderingContext || target.dataset.game==='0'&&!document.createElement('canvas').getContext('webgl')
- f.src=aquarium?'preview/aquarium.html':'preview/play'+target.dataset.game+'.html?v=15'
+ f.src=aquarium?'preview/aquarium.html?v=16':'preview/play'+target.dataset.game+'.html?v=15'
  if(aquarium)target.parentNode.querySelector('small').textContent='05　/　3D 게임 · 수조 모드 미리보기'
  target.append(f)
  }else if(!active)target.replaceChildren()

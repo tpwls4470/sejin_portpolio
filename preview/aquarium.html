@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><title>해루질 · 수조 모드</title><style>body{margin:0;background:#123;overflow:hidden}canvas{width:100vw;height:100vh;object-fit:cover}</style><body id="aqua-modal"><canvas width="820" height="270" id="aqua-canvas"></canvas><script>
-const aquaSwimmers='tuna clownfish bluetang swordfish mackerel bream yellowtail sunfish cuttlefish oarfish'.split(' ').map((speciesId,i)=>({x:110+i*65,y:104+i*49%135,vx:(i%2?1:-1)*(.31+i*.063),phase:i*2,f:{speciesId,cm:[140,27,35,195,54,45,70,180,57,350][i]}}))
+const aquaSwimmers='tuna clownfish bluetang swordfish mackerel bream yellowtail sunfish cuttlefish oarfish'.split(' ').map((speciesId,i)=>({x:110+i*65,y:104+i*49%135,vx:(i%2?1:-1)*(.31+i*.063),phase:i*2,f:{lv:1,grade:1,speciesId,cm:[140,27,35,195,54,45,70,180,57,350][i]}}))
 function drawPaludariumFrame(ts) {
       const modal = document.getElementById('aqua-modal');
       if (modal.classList.contains('hidden')) { aquaAnimId = null; return; }
