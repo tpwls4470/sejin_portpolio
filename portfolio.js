@@ -141,19 +141,25 @@ function syncPlay(target){
  if(movie){
  clearInterval(target.watch)
  movie.muted=true
- if(!active){movie.pause();return}
- let last=-1,attempted=false
- const play=()=>movie.play().catch(()=>{target.parentNode.querySelector('.pausePlay').textContent='▶　재생';target.dataset.paused='true';clearInterval(target.watch)})
- play()
+ const animate=()=>{
+   clearInterval(target.watch)
+   movie.pause()
+   target.dataset.fallback='true'
+   if(target.querySelector('img'))return
+   const im=new Image()
+   im.alt=''
+   im.src=movie.poster.replace('.jpg','.webp')
+   target.append(im)
+ }
+ if(!active){movie.pause();target.querySelector('img')?.remove();return}
+ if(target.dataset.fallback==='true'){animate();return}
+ let last=-1
  target.watch=setInterval(()=>{
- if(movie.readyState<2||movie.seeking||document.hidden)return
- if(movie.currentTime===last&&!attempted){
- attempted=true
- if(movie.duration>0)movie.currentTime=(last+.04)%movie.duration
- play()
- }else if(movie.currentTime!==last)attempted=false
- last=movie.currentTime
- },650)
+   if(!movie.error&&(!movie.readyState||document.hidden))return
+   if(movie.error||movie.paused||Math.abs(movie.currentTime-last)<.012)animate()
+   last=movie.currentTime
+ },1100)
+ movie.play().catch(()=>{if(target.dataset.inview==='true'&&!document.hidden&&!calm&&target.dataset.paused!=='true')animate()})
  return
  }
  if(active&&!target.firstElementChild){
@@ -533,3 +539,10 @@ function mode(){document.body.classList.toggle('calm',calm);document.documentEle
 $('#motion').onclick=()=>{let el=all('main section').find(x=>x.getBoundingClientRect().bottom>100);calm=!calm;mode();if(el)el.scrollIntoView({behavior:'instant'})}
 mode();addEventListener('scroll',refresh,{passive:true});addEventListener('resize',refresh);addEventListener('pageshow',refresh)
 for(let i of [0,1,2])fetch('covers'+i+'.json').then(r=>r.json()).then(data=>{Object.assign(covers,data);hydrate()}).catch(async()=>{Object.assign(covers,await(full??=resources()));hydrate()})
+
+if(/^#case[0-6]$/.test(location.hash)) {
+ const entry=location.hash
+ const alignEntry=()=>{if(location.hash===entry&&scrollY<2)$(entry)?.scrollIntoView({behavior:'instant'})}
+ addEventListener('load',alignEntry,{once:true})
+ requestAnimationFrame(alignEntry)
+}
