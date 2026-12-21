@@ -831,7 +831,7 @@ body>footer .ctrl-btn{height:42px!important}
 <script>window.FightSkin=(()=>{
  const maps=new Map(),faceBounds={guard:[178,33,232,106],viper:[84,13,152,112],volkan:[116,13,181,103],iron:[116,14,184,113],taepung:[131,4,185,74]};
  function load(key,src){
-  const image=new Image(),map=new THREE.Texture(image),asset={image,map};maps.set(key,asset);
+  const image=Object.assign(new Image(),{crossOrigin:'anonymous'}),map=new THREE.Texture(image),asset={image,map};maps.set(key,asset);
   map.encoding=THREE.sRGBEncoding;map.minFilter=THREE.LinearFilter;map.generateMipmaps=false;
   image.onload=()=>{const c=document.createElement('canvas');c.width=image.width;c.height=image.height;const ctx=c.getContext('2d');ctx.drawImage(image,0,0);const pixels=ctx.getImageData(0,0,c.width,c.height),d=pixels.data;
   // Extend the profile edge under the narrow rim of the cheek and chin.
@@ -889,7 +889,7 @@ body>footer .ctrl-btn{height:42px!important}
  return {init,head,section,dress};
 })();
 window.CrowdLive=(()=>{
- const atlas=new Image(),people=[];
+ const atlas=Object.assign(new Image(),{crossOrigin:'anonymous'}),people=[];
  atlas.onload=()=>{
   const scale=atlas.width/600;
   const cuts=[[0,0,213,198],[216,0,411,198],[413,0,600,198],[0,200,216,400],[218,200,406,400],[410,200,600,400]];
@@ -1561,7 +1561,7 @@ window.drawBout3D=(()=>{
 
   const compatImages = new Map();
   function getCompatImage(url){
-    if(!compatImages.has(url)){const img=new Image();img.src=url;compatImages.set(url,img);}
+    if(!compatImages.has(url)){const img=Object.assign(new Image(),{crossOrigin:'anonymous'});img.src=url;compatImages.set(url,img);}
     return compatImages.get(url);
   }
   function stage(ctx,w,h,home=false){

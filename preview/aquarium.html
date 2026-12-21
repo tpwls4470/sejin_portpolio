@@ -1,0 +1,268 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>해루질 · 수조 모드</title><style>body{margin:0;background:#123;overflow:hidden}canvas{width:100vw;height:100vh;object-fit:cover}</style><body id="aqua-modal"><canvas width="820" height="270" id="aqua-canvas"></canvas><script>
+const aquaSwimmers='tuna clownfish bluetang swordfish mackerel bream yellowtail sunfish cuttlefish oarfish'.split(' ').map((speciesId,i)=>({x:110+i*65,y:104+i*49%135,vx:(i%2?1:-1)*(.31+i*.063),phase:i*2,f:{speciesId,cm:[140,27,35,195,54,45,70,180,57,350][i]}}))
+function drawPaludariumFrame(ts) {
+      const modal = document.getElementById('aqua-modal');
+      if (modal.classList.contains('hidden')) { aquaAnimId = null; return; }
+      const cv = document.getElementById('aqua-canvas');
+      const ctx = cv.getContext('2d');
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--ui-accent').trim();
+      const w = cv.width, h = cv.height, t = (ts || 0) * 0.001;
+
+      // Upper terrarium air zone (mossy paludarium mist + warm sunlight)
+      const airG = ctx.createLinearGradient(0, 0, 0, 82);
+      airG.addColorStop(0, '#102d28'); airG.addColorStop(1, '#1e4d42');
+      ctx.fillStyle = airG; ctx.fillRect(0, 0, w, 82);
+
+      // Mossy rock ledges & ferns above waterline
+      ctx.fillStyle = '#2d4a3a';
+      ctx.beginPath(); ctx.moveTo(0, 82); ctx.quadraticCurveTo(90, 26, 200, 82); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(w - 230, 82); ctx.quadraticCurveTo(w - 110, 18, w, 82); ctx.fill();
+      ctx.fillStyle = '#34d399';
+      for (let i = 0; i < 6; i++) {
+        const fx = 36 + i * 24 + Math.sin(t + i) * 3;
+        ctx.beginPath(); ctx.ellipse(fx, 56 - (i % 3) * 8, 12, 4, -0.4 + i * 0.12, 0, Math.PI * 2); ctx.fill();
+      }
+      for (let i = 0; i < 6; i++) {
+        const fx = w - 180 + i * 26 + Math.cos(t + i) * 3;
+        ctx.beginPath(); ctx.ellipse(fx, 52 - (i % 3) * 9, 13, 4, 0.3 - i * 0.1, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Underwater crystal tank gradient
+      const watG = ctx.createLinearGradient(0, 80, 0, h);
+      watG.addColorStop(0, '#0ea5c6'); watG.addColorStop(0.55, '#075985'); watG.addColorStop(1, '#082f49');
+      ctx.fillStyle = watG; ctx.fillRect(0, 80, w, h - 80);
+
+      // Soft sunbeams in water
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.08)';
+      for (let i = 0; i < 4; i++) {
+        const bx = 130 + i * 190 + Math.sin(t * 0.6 + i) * 14;
+        ctx.beginPath(); ctx.moveTo(bx, 80); ctx.lineTo(bx + 55, 80); ctx.lineTo(bx + 10, h); ctx.lineTo(bx - 35, h); ctx.fill();
+      }
+
+      // Waving water surface line
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.72)'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 18) {
+        const y = 80 + Math.sin(x * 0.03 + t * 2.4) * 3;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Sandy pebble bottom & waving kelp
+      ctx.fillStyle = '#334155'; ctx.fillRect(0, h - 22, w, 22);
+      ctx.fillStyle = '#475569';
+      for (let i = 0; i < 18; i++) { ctx.beginPath(); ctx.ellipse(25 + i * 46, h - 10, 14, 5, 0, 0, Math.PI * 2); ctx.fill(); }
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
+      for (let i = 0; i < 10; i++) {
+        const kx = 45 + i * 82;
+        ctx.beginPath(); ctx.moveTo(kx, h - 18);
+        ctx.quadraticCurveTo(kx + Math.sin(t * 1.8 + i) * 14, h - 62, kx + Math.cos(t * 1.4 + i) * 10, h - 98);
+        ctx.stroke();
+      }
+
+      // Rising bubbles
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.35)';
+      for (let i = 0; i < 12; i++) {
+        const bx = (70 + i * 68 + Math.sin(t + i) * 8) % w;
+        const by = h - 24 - ((t * 28 + i * 31) % (h - 108));
+        ctx.beginPath(); ctx.arc(bx, by, 2 + (i % 3), 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Species-specific living fish renderer with true proportional size from f.cm!
+      function getAquaStyle(sid) {
+        const S = {
+          anchovy:       { shape:'fish',  c1:'#477ea3', c2:'#d6e8f2', fin:'#93b8cc', asp:0.34 },
+          gizzard:       { shape:'fish',  c1:'#4e738c', c2:'#dbe8f0', fin:'#9fb8c7', asp:0.44 },
+          horsemackerel: { shape:'fish',  c1:'#2d7591', c2:'#e0eff5', fin:'#d4db6b', asp:0.38 },
+          mackerel:      { shape:'fish',  c1:'#144a87', c2:'#dcecf5', fin:'#3b6b9e', asp:0.36, stripe:'#0c2a4d' },
+          halfbeak:      { shape:'sword', c1:'#3da0c7', c2:'#ebf7fa', fin:'#9fd4e8', asp:0.24 },
+          mullet:        { shape:'fish',  c1:'#57707a', c2:'#d4dee3', fin:'#75878f', asp:0.36 },
+          rockfish:      { shape:'fish',  c1:'#42473d', c2:'#94998a', fin:'#32362e', asp:0.48 },
+          clownfish:     { shape:'fish',  c1:'#fa6a14', c2:'#fa6a14', fin:'#ff8c38', asp:0.50, band:'#ffffff' },
+          bluetang:      { shape:'fish',  c1:'#1456e0', c2:'#1456e0', fin:'#fae01e', asp:0.54, tailCol:'#fae01e' },
+          bream:         { shape:'fish',  c1:'#e04656', c2:'#fab8bc', fin:'#eb606c', asp:0.52 },
+          opaleye:       { shape:'fish',  c1:'#2e4761', c2:'#768b9e', fin:'#263c54', asp:0.50 },
+          blackbream:    { shape:'fish',  c1:'#57616b', c2:'#c2ccd4', fin:'#47525c', asp:0.52 },
+          beakfish:      { shape:'fish',  c1:'#e0e8f0', c2:'#e0e8f0', fin:'#384252', asp:0.54, stripe:'#141821' },
+          flounder:      { shape:'flat',  c1:'#756147', c2:'#ebe8de', fin:'#5c4b37', asp:0.52 },
+          puffer:        { shape:'puffer',c1:'#ebb838', c2:'#f7f4db', fin:'#d9a832', asp:0.78 },
+          squid:         { shape:'squid', c1:'#f5b5ba', c2:'#ebd8dc', fin:'#f29aa3', asp:0.38 },
+          cuttlefish:    { shape:'squid', c1:'#c29e84', c2:'#ebe0d5', fin:'#a88267', asp:0.50 },
+          hairtail:      { shape:'ribbon',c1:'#dcebf7', c2:'#ffffff', fin:'#f0f7fc', asp:0.16 },
+          spanishmack:   { shape:'fish',  c1:'#1f5c94', c2:'#dcecf5', fin:'#3d709e', asp:0.30 },
+          barracuda:     { shape:'fish',  c1:'#477085', c2:'#e0edf5', fin:'#617a8a', asp:0.25 },
+          mahimahi:      { shape:'fish',  c1:'#1fd175', c2:'#fae02e', fin:'#24c7e0', asp:0.42 },
+          grouper:       { shape:'fish',  c1:'#52473d', c2:'#ada38f', fin:'#473d33', asp:0.50 },
+          amberjack:     { shape:'fish',  c1:'#1f7a8f', c2:'#e6f2fa', fin:'#e0d13d', asp:0.36, lateral:'#f0e03d' },
+          yellowtail:    { shape:'fish',  c1:'#29709e', c2:'#e0edf5', fin:'#d9c238', asp:0.38, lateral:'#f2d12e' },
+          sunfish:       { shape:'sunfish',c1:'#758a9e',c2:'#c7d1db', fin:'#667a8f', asp:0.95 },
+          swordfish:     { shape:'sword', c1:'#1a478f', c2:'#d1e3f5', fin:'#143875', asp:0.34 },
+          tuna:          { shape:'fish',  c1:'#17387a', c2:'#d6e6f5', fin:'#e0c22e', asp:0.42 },
+          alfonsino:     { shape:'fish',  c1:'#f5333d', c2:'#fa8a80', fin:'#fa474d', asp:0.52 },
+          biosquid:      { shape:'squid', c1:'#2eebff', c2:'#a659ff', fin:'#5ef5ff', asp:0.38, glow:'#38bdf8' },
+          nautilus:      { shape:'puffer',c1:'#ebd1ad', c2:'#9e4d2e', fin:'#d6b894', asp:0.85, stripe:'#8c3b1f' },
+          vampiresquid:  { shape:'squid', c1:'#941424', c2:'#3d0f1f', fin:'#bd2438', asp:0.48, glow:'#f43f5e' },
+          dumbo:         { shape:'puffer',c1:'#f5bdc7', c2:'#fad4db', fin:'#fad1d9', asp:0.75 },
+          viperfish:     { shape:'fish',  c1:'#1f2e42', c2:'#476b8a', fin:'#33577a', asp:0.26, glow:'#38bdf8' },
+          anglerfish:    { shape:'angler',c1:'#241c21', c2:'#3d3038', fin:'#2e262e', asp:0.65, glow:'#fde047' },
+          toothfish:     { shape:'fish',  c1:'#424d57', c2:'#8f99a3', fin:'#38424d', asp:0.38 },
+          coelacanth:    { shape:'fish',  c1:'#295785', c2:'#bddbf0', fin:'#336694', asp:0.46, spot:'#dff2ff' },
+          oarfish:       { shape:'ribbon',c1:'#dcebf7', c2:'#f5fbff', fin:'#f52e38', asp:0.15, glow:'#fb7185' },
+          mako:          { shape:'shark', c1:'#24619e', c2:'#ebf5fa', fin:'#1f5285', asp:0.32 },
+          hammerhead:    { shape:'shark', c1:'#576b75', c2:'#e6ebeb', fin:'#475c66', asp:0.32 },
+          goblinshark:   { shape:'shark', c1:'#db8f99', c2:'#f0c7cc', fin:'#c77585', asp:0.30 },
+          giantsquid:    { shape:'squid', c1:'#d1292e', c2:'#f27361', fin:'#e03b38', asp:0.34, glow:'#f87171' },
+          greatwhite:    { shape:'shark', c1:'#38424d', c2:'#f0f2f5', fin:'#2e3640', asp:0.34 },
+          phantomjelly:  { shape:'squid', c1:'#38e8ff', c2:'#d946ef', fin:'#7dd3fc', asp:0.55, glow:'#38bdf8' },
+          gulper:        { shape:'ribbon',c1:'#312e81', c2:'#9f1239', fin:'#f43f5e', asp:0.22, glow:'#f43f5e' },
+          abyssserpent:  { shape:'ribbon',c1:'#0f172a', c2:'#22d3ee', fin:'#38bdf8', asp:0.18, glow:'#22d3ee' },
+          krakenshadow:  { shape:'squid', c1:'#7e22ce', c2:'#f43f5e', fin:'#c084fc', asp:0.42, glow:'#c084fc' },
+          tripodfish:    { shape:'fish',  c1:'#3d5270', c2:'#8fa8c2', fin:'#c7e0f5', asp:0.32, glow:'#7dd3fc' },
+          batfish:       { shape:'flat',  c1:'#857061', c2:'#d6c7ba', fin:'#f52438', asp:0.55 },
+          barreleye:     { shape:'fish',  c1:'#243347', c2:'#38f594', fin:'#47708f', asp:0.48, glow:'#34d399' },
+          frilledshark:  { shape:'ribbon',c1:'#3b2e3d', c2:'#754f68', fin:'#9e5770', asp:0.20, glow:'#c084fc' }
+        };
+        return S[sid] || { shape:'fish', c1:'#38bdf8', c2:'#e0f2fe', fin:'#0284c7', asp:0.42 };
+      }
+
+      function drawLivingAquaFish(ctx, s, t) {
+        const f = s.f, st = getAquaStyle(f.speciesId);
+        // True proportional body length in pixels driven by real f.cm (logarithmic curve so 25cm anchovy is tiny & 900cm oarfish is massive!)
+        const cmEff = Math.max(14, f.cm) * (1 + (f.lv - 1) * 0.08);
+        const len = Math.max(20, Math.min(138, 12 + Math.pow(cmEff, 0.56) * 2.9));
+        const rx = len * 0.5;
+        const ry = Math.max(5.5, rx * st.asp);
+        const wag = Math.sin(t * (4.5 + Math.abs(s.vx) * 2.5) + s.phase);
+
+        ctx.save();
+        ctx.translate(s.x, s.yy);
+        if (s.vx < 0) ctx.scale(-1, 1); // Facing right by default (+x)
+        ctx.rotate(Math.sin(t * 2.0 + s.phase) * 0.055);
+
+        if (f.grade === 3) { ctx.shadowColor = accent; ctx.shadowBlur = 14; }
+        else if (st.glow) { ctx.shadowColor = st.glow; ctx.shadowBlur = 10; }
+
+        if (st.shape === 'ribbon') {
+          // Undulating silver/crimson ribbon (은갈치, 산갈치)
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = st.fin; ctx.lineWidth = Math.max(3, ry * 0.85);
+          ctx.beginPath();
+          for (let i = 0; i <= 12; i++) {
+            const u = i / 12, px = rx - u * len, py = Math.sin(u * 5.2 - t * 6.0 + s.phase) * (ry * 1.1) - ry * 0.55;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.strokeStyle = st.c1; ctx.lineWidth = Math.max(4, ry * 1.4);
+          ctx.beginPath();
+          for (let i = 0; i <= 12; i++) {
+            const u = i / 12, px = rx - u * len, py = Math.sin(u * 5.2 - t * 6.0 + s.phase) * (ry * 1.1);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        } else if (st.shape === 'squid') {
+          // Mantle + trailing waving tentacles
+          ctx.strokeStyle = st.c2; ctx.lineWidth = Math.max(1.5, ry * 0.22);
+          for (let k = -2; k <= 2; k++) {
+            ctx.beginPath();
+            ctx.moveTo(-rx * 0.15, k * ry * 0.22);
+            ctx.quadraticCurveTo(-rx * 0.65, k * ry * 0.35 + wag * 4, -rx * 1.15, k * ry * 0.28 - wag * 5);
+            ctx.stroke();
+          }
+          const g = ctx.createLinearGradient(0, -ry, 0, ry);
+          g.addColorStop(0, st.c1); g.addColorStop(1, st.c2);
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.ellipse(rx * 0.28, 0, rx * 0.68, ry * 0.78, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = st.fin;
+          ctx.beginPath(); ctx.moveTo(rx * 0.95, 0); ctx.lineTo(rx * 0.52, -ry * 1.15); ctx.lineTo(rx * 0.52, ry * 1.15); ctx.closePath(); ctx.fill();
+        } else if (st.shape === 'sunfish') {
+          // Tall disc + tall dorsal & anal fins
+          ctx.fillStyle = st.fin;
+          ctx.beginPath(); ctx.moveTo(-rx * 0.2, -ry * 0.7); ctx.lineTo(-rx * 0.65, -ry * 1.75 + wag * 3); ctx.lineTo(-rx * 0.75, -ry * 0.5); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-rx * 0.2, ry * 0.7); ctx.lineTo(-rx * 0.65, ry * 1.75 - wag * 3); ctx.lineTo(-rx * 0.75, ry * 0.5); ctx.fill();
+          const g = ctx.createLinearGradient(0, -ry, 0, ry); g.addColorStop(0, st.c1); g.addColorStop(1, st.c2);
+          ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.85, ry * 0.95, 0, 0, Math.PI * 2); ctx.fill();
+        } else {
+          // Tail fin (animated wag!)
+          ctx.fillStyle = st.tailCol || st.fin;
+          const tailH = st.shape === 'shark' ? ry * 1.35 : ry * 0.95;
+          ctx.beginPath();
+          ctx.moveTo(-rx * 0.82, 0);
+          ctx.lineTo(-rx * 1.32, -tailH + wag * 3.5);
+          ctx.lineTo(-rx * 1.08, wag * 1.5);
+          ctx.lineTo(-rx * 1.28, (st.shape === 'shark' ? tailH * 0.7 : tailH) + wag * 3.5);
+          ctx.closePath(); ctx.fill();
+
+          // Dorsal fin
+          ctx.fillStyle = st.fin;
+          ctx.beginPath();
+          ctx.moveTo(rx * 0.15, -ry * 0.82);
+          ctx.lineTo(-rx * 0.22, -ry * (st.shape === 'shark' ? 1.85 : 1.48));
+          ctx.lineTo(-rx * 0.48, -ry * 0.72);
+          ctx.closePath(); ctx.fill();
+
+          // Body with two-tone dorsal/belly gradient
+          const bg = ctx.createLinearGradient(0, -ry, 0, ry);
+          bg.addColorStop(0, st.c1); bg.addColorStop(0.55, st.c1); bg.addColorStop(1, st.c2);
+          ctx.fillStyle = bg;
+          ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+
+          // Sword bill or Angler bioluminescent lure
+          if (st.shape === 'sword') {
+            ctx.strokeStyle = st.c1; ctx.lineWidth = Math.max(2, ry * 0.24);
+            ctx.beginPath(); ctx.moveTo(rx * 0.85, 0); ctx.lineTo(rx * 1.55, -1); ctx.stroke();
+          } else if (st.shape === 'angler') {
+            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(rx * 0.55, -ry * 0.65); ctx.quadraticCurveTo(rx * 1.05, -ry * 1.35, rx * 1.25, -ry * 0.45); ctx.stroke();
+            ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(rx * 1.25, -ry * 0.45, 3.5, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Species stripes / bands / lateral gold line
+          if (st.stripe || st.band) {
+            ctx.fillStyle = st.stripe || st.band;
+            for (let k = -1; k <= 1; k++) {
+              ctx.fillRect(k * rx * 0.42 - rx * 0.08, -ry * 0.78, rx * 0.16, ry * 1.52);
+            }
+          }
+          if (st.lateral) {
+            ctx.strokeStyle = st.lateral; ctx.lineWidth = Math.max(1.8, ry * 0.24);
+            ctx.beginPath(); ctx.moveTo(-rx * 0.7, 0); ctx.lineTo(rx * 0.7, 0); ctx.stroke();
+          }
+
+          // Pectoral fin flutter
+          ctx.fillStyle = st.fin;
+          ctx.beginPath();
+          ctx.ellipse(rx * 0.08, ry * 0.32, rx * 0.22, ry * 0.28, 0.5 + wag * 0.22, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Crisp eye
+        ctx.shadowBlur = 0;
+        const ex = st.shape === 'ribbon' ? rx * 0.85 : rx * 0.58;
+        const ey = st.shape === 'ribbon' ? -ry * 0.2 : -ry * 0.22;
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex, ey, Math.max(2.0, ry * 0.20), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(ex + 0.7, ey, Math.max(1.1, ry * 0.11), 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Compact label with actual cm/m size
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillStyle = f.grade === 3 ? accent : '#e0f2fe';
+
+      }
+
+      // Draw living swimming paludarium fish!
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      aquaSwimmers.forEach(s => {
+        s.x += s.vx;
+        const pad = Math.min(82, 34 + Math.pow(Math.max(15, s.f.cm), 0.45) * 2.2);
+        if (s.x < pad) { s.x = pad; s.vx = Math.abs(s.vx); }
+        if (s.x > w - pad) { s.x = w - pad; s.vx = -Math.abs(s.vx); }
+        s.yy = s.y + Math.sin(t * 1.9 + s.phase) * 8;
+        drawLivingAquaFish(ctx, s, t);
+      });
+
+      if (!aquaSwimmers.length) {
+        ctx.fillStyle = 'rgba(224,242,254,0.75)'; ctx.font = 'bold 14px sans-serif';
+
+      }
+       requestAnimationFrame(drawPaludariumFrame)}
+drawPaludariumFrame(0)</script></body></html>

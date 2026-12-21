@@ -140,7 +140,9 @@ function syncPlay(target){
  if(active&&!target.firstElementChild){
  const f=document.createElement('iframe')
  f.title=target.dataset.name+' 자동 플레이';f.tabIndex=-1;f.allow='autoplay'
- f.src='preview/play'+target.dataset.game+'.html?v=14'
+ const aquarium=target.dataset.game==='0'&&!window.WebGLRenderingContext || target.dataset.game==='0'&&!document.createElement('canvas').getContext('webgl')
+ f.src=aquarium?'preview/aquarium.html':'preview/play'+target.dataset.game+'.html?v=15'
+ if(aquarium)target.parentNode.querySelector('small').textContent='05　/　3D 게임 · 수조 모드 미리보기'
  target.append(f)
  }else if(!active)target.replaceChildren()
 }
@@ -263,7 +265,7 @@ wall.ondragstart=()=>false
 wall.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turnPoster(posterAt+(e.key==='ArrowLeft'?-1:1));posters[posterAt].focus({preventScroll:true})}}
 turnPoster(0)
 const parade=$('.parade')
-const reelItems=[['성수팝','folio/pop-1.webp','popInfo'],['서울와인','https://tpwls4470.github.io/wine/assets/purpose-2.png','case2'],['파이브가이즈','five','work'],['교촌','art/p0.webp','details'],['한정선','b5','banners'],['해루질','https://oceangame-seven.vercel.app/assets/reef-cover.jpg','case4'],['안국 데이트','folio/news22.webp','news'],['다이슨','art/dyson.webp','work'],['스탠리','art/p5.webp','details'],['예술인경력','https://tpwls4470.github.io/teamproject/assets/artists-singer.webp','case3']]
+const reelItems=[['성수팝','folio/pop-1.webp','popInfo'],['서울와인','https://tpwls4470.github.io/wine/assets/purpose-2.png','case2'],['파이브가이즈','five','work'],['교촌','art/p0.webp','details'],['한정선','b5','banners'],['해루질','https://oceangame-seven.vercel.app/assets/deep-reef.jpg','case4'],['안국 데이트','folio/news22.webp','news'],['다이슨','art/dyson.webp','work'],['스탠리','art/p5.webp','details'],['예술인경력','https://tpwls4470.github.io/teamproject/assets/artists-singer.webp','case3']]
 parade.innerHTML=[0,1].map(copy=>'<div>'+reelItems.map(([name,src,anchor],i)=>'<a '+(copy?'tabindex="-1" aria-hidden="true"':'')+' href="#'+anchor+'" data-pick="'+i+'"><img alt="" '+(src.includes('/')?'src="'+src+'"':'data-k="'+src+'"')+'><span>'+name+' ↗</span></a>').join('')+'</div>').join('')
 parade.querySelectorAll('a').forEach(a=>a.onclick=()=>{
  const i=Number(a.dataset.pick)
