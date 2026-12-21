@@ -1,0 +1,44 @@
+name: Update public YouTube totals
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 23 * * *'
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read public statistics
+        env:
+          YOUTUBE_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse, datetime, pathlib
+          key = os.environ.get('YOUTUBE_KEY')
+          if not key:
+              print('YOUTUBE_API_KEY not configured. Retaining dated values.')
+              exit(0)
+          query = urllib.parse.urlencode({'part':'statistics','forHandle':'@천방지축이슬이'})
+          req = urllib.request.Request('https://www.googleapis.com/youtube/v3/channels?'+query, headers={'X-Goog-Api-Key':key})
+          with urllib.request.urlopen(req, timeout=20) as response:
+              stats=json.load(response)['items'][0]['statistics']
+          p=pathlib.Path('metrics.json')
+          data=json.loads(p.read_text())
+          count,subs=int(stats['viewCount']),int(stats['subscriberCount'])
+          if count<=0 or subs<=0 or stats.get('hiddenSubscriberCount'):
+              raise ValueError('Public statistics unavailable')
+          today=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date()
+          data['youtube']={'views':count,'followers':subs,'date':str(today)}
+          p.write_text(json.dumps(data,indent=2)+'\n')
+          PY
+      - name: Publish metrics only
+        run: |
+          git diff --quiet -- metrics.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add metrics.json
+          git commit -m "Update YouTube public statistics"
+          git push origin HEAD:main

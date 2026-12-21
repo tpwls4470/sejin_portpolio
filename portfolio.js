@@ -149,13 +149,13 @@ function playCase(i,j){
 }
 const host=$('#about')
 const menu=document.createElement('div');menu.className='caseMenu';host.append(menu)
-studies.forEach((d,i)=>{
- const id='case'+i
+;[2,3,0,1,4,5,6].forEach((i,order)=>{const d=studies[i]
+ const id='case'+order
  const label=['서울와인','예술인경력','성수팝','서브체크','해루질','스트레스룸','타이어 파이트'][i]
  menu.insertAdjacentHTML('beforeend','<a href="#'+id+'">'+label+'</a>')
  const box=document.createElement('div');box.id=id;box.className='study'
  const action=d[6]?'<a class="cta" target="_blank" rel="noopener" href="'+d[6]+'">'+d[7]+' ↗</a>':''
- box.innerHTML='<div class="studyHead"><small>0'+(i+1)+' / 07　 '+d[1]+'</small><h3>'+d[0]+'</h3><p>'+d[2]+'</p></div><div class="studyBody"><div class="stickyArt"><div class="exhibit e'+i+'" id="screen'+i+'"></div></div><div class="studyCopy"><dl>'+['역할·팀','작업 기간','배포 상태'].map((x,k)=>'<dt>'+x+'</dt><dd>'+(k===1&&!d[4].startsWith('2026')?'2026. ':'')+d[k+3]+'</dd>').join('')+'</dl>'+['문제 발견','화면과 경험','서비스 구조','핵심 로직','어려움과 설계 결정','회고'].map((t,k)=>'<div class="insight"><b>'+(k===2&&i>=4?'플레이 흐름':t)+'</b><p>'+d[k+8]+'</p></div>').join('')+action+(i===0?' <a class="aux" target="_blank" rel="noopener" href="https://seoul-wine-admin-preview.vercel.app/admin/">관리자 미리보기 ↗</a>':'')+'</div></div>'
+ box.innerHTML='<div class="studyHead"><small>0'+(order+1)+' / 07　 '+d[1]+'</small><h3>'+d[0]+'</h3><p>'+d[2]+'</p></div><div class="studyBody"><div class="stickyArt"><div class="exhibit e'+i+'" id="screen'+i+'"></div></div><div class="studyCopy"><dl>'+['역할·팀','작업 기간','배포 상태'].map((x,k)=>'<dt>'+x+'</dt><dd>'+(k===1&&!d[4].startsWith('2026')?'2026. ':'')+d[k+3]+'</dd>').join('')+'</dl>'+['문제 발견','화면과 경험','서비스 구조','핵심 로직','어려움과 설계 결정','회고'].map((t,k)=>'<div class="insight"><b>'+(k===2&&i>=4?'플레이 흐름':t)+'</b><p>'+d[k+8]+'</p></div>').join('')+action+(i===0?' <a class="aux" target="_blank" rel="noopener" href="https://seoul-wine-admin-preview.vercel.app/admin/">관리자 미리보기 ↗</a>':'')+'</div></div>'
  host.append(box)
  const el=$('#screen'+i)
  if(i<2)compare(i,0);else if(i===2){el.innerHTML=frame(i,true)+'<b>사진 큐브 → 팝업 체험 → 성수 여권</b>';fit(el)}else playCase(i,0)
@@ -176,6 +176,86 @@ pieces.splice(3,0,...series.map(([title],i)=>[String(i),title,3]))
 labels.forEach((l,i)=>{let b=document.createElement('button');b.textContent=l;b.onclick=()=>filter(i);$('.filters').append(b)})
 filter(0)
 projects.forEach(([k,t],i)=>{let b=document.createElement('button');b.className='cover';b.dataset.id=k;b.innerHTML='<img data-k="'+k+'" alt="'+t+'"><span>'+(i>2?'사이트 보기':i===1?'체험하기':'전체 시안')+' ↗</span>';if(i>2)b.querySelector('img').src=i===3?'art/dyson.webp':sites[i]+'assets/01_hero_meta_ai_glasses.webp';b.onclick=()=>i!==selected?go(i):i>2?window.open(sites[i],'_blank','noopener'):openArt(k,t);$('.deck').append(b)})
+let totals={youtube:{views:2500000,followers:3770,date:'2026-12-19'},instagram:{views:1150000,followers:1000,date:'2026-12-19'},tiktok:{followers:600,likes:5555,date:'2026-12-19'}}
+const number=n=>n.toLocaleString('ko-KR'),views=n=>Number((n/10000).toFixed(1))+'만'
+function renderStats(){
+ const {youtube:y,instagram:i,tiktok:t}=totals,rows=all('.stat')
+ $('#combined').textContent=views(y.views+i.views)
+ ;[y,i,t].forEach((v,k)=>{
+ rows[k].querySelector('b').textContent=k===2?'좋아요 '+number(v.likes)+'개':views(v.views)+' 조회'
+ rows[k].querySelector('span').textContent=(k?'팔로워 ':'구독자 약 ')+number(v.followers)+'명'
+ if(k<2)rows[k].querySelector('u').style.setProperty('--w',100*v.views/Math.max(1,y.views,i.views)+'%')
+ })
+ $('.metrics .note').textContent='집계 기준일　YouTube '+y.date+' · Instagram '+i.date+' · TikTok '+t.date+'　/　합산 조회수는 유튜브와 인스타그램 기준입니다.'
+}
+async function refreshStats(){
+ try{
+ const r=await fetch('https://raw.githubusercontent.com/tpwls4470/sejin_portpolio/main/metrics.json',{cache:'no-store'})
+ if(!r.ok)return
+ const data=await r.json()
+ for(const [key,v] of Object.entries(totals)){
+ const row=data[key]
+ if(row&&/^\d{4}-\d{2}-\d{2}$/.test(row.date)&&row.date>=v.date&&Object.keys(v).every(k=>k==='date'||(Number.isSafeInteger(row[k])&&row[k]>=0)))totals[key]=row
+ }
+ renderStats()
+ }catch{}
+}
+renderStats();refreshStats();setInterval(()=>{if(!document.hidden)refreshStats()},3600000)
+const popPhotos=['5c70a5732dc8738715ba','f3bfa41b63c92683b14a','a285505ae334bd97eaab','4152e4e0faf322774216','9154bd01c6a7536a9cdb','d374fb7bd1ff521efc71'].map(x=>'https://seongsu-pop.vercel.app/assets/optimized-v14/'+x+'.webp')
+const displayWorks=[
+ ['메타 AI 글래스','art/p4.webp','archive'],['겨울 안국','folio/news22.webp','archive'],['스트레스룸','folio/image1.webp','case5'],['교촌','art/p0.webp','archive'],['예술인경력정보시스템','https://tpwls4470.github.io/teamproject/assets/artists-singer.webp','case3'],['스탠리','art/p5.webp','archive'],['성수팝',popPhotos[1],'case0'],['파이브가이즈','five','work'],['나랑드사이다','art/p1.webp','archive'],['서울와인','https://tpwls4470.github.io/wine/assets/purpose-2.png','case2'],['로지텍','art/p3.webp','archive'],['다이슨','art/dyson.webp','work'],['카스','art/p6.webp','archive'],['겨울 국내 여행지','folio/news28.webp','archive'],['한정선','b5','archive']]
+$('#ribbon').innerHTML=displayWorks.map(([name,src,to])=>'<a class="tile" href="#'+to+'"><img alt="" '+(src.includes('/')?'src="'+src+'"':'data-k="'+src+'"')+'><span>'+name+' ↗</span></a>').join('')
+const tiles=all('.tile'),brand='<div class="mark">SEONGSU<b>POP</b></div>'
+$('#case0 .studyBody').id='popInfo'
+$('#case0 .studyHead').insertAdjacentHTML('afterend','<div id="popfilm"><div class="stage"><div class="eyebrow"><span>SEONGSU POP</span><span id="popStep"></span></div><div class="handset">'+brand+'</div><div id="cube" aria-hidden="true">'+popPhotos.map((src,i)=>'<div class="facet" style="background:'+['#16633f','#18492d','#26734b','#145033','#328357','#195532'][i]+'"><img src="'+src+'" alt="">'+brand+'</div>').join('')+'</div><div class="popCaption"></div><a class="skip" href="#popInfo">설계 과정 ↓</a></div></div>')
+const film=$('#popfilm'),cube=$('#cube'),faces=all('.facet'),phone=$('.handset'),portal=$('#portal')
+const ease=x=>x*x*(3-2*x),phase=(x,l,r)=>ease(clamp((x-l)/(r-l)))
+let drift=0,targetDrift=0
+$('.intro').addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!calm){targetDrift=(e.clientX/innerWidth-.5)*1.3;refresh()}})
+$('.intro').addEventListener('pointerleave',()=>{targetDrift=0;refresh()})
+function exhibit(a){
+ const narrow=innerWidth<761
+ if(intro.getBoundingClientRect().bottom>=0||calm){
+ drift+=(targetDrift-drift)*.11
+ if(Math.abs(targetDrift-drift)>.003&&!calm)refresh()
+ const cut=phase(a,.54,.98)
+ tiles.forEach((tile,i)=>{
+ let d=i-6+4.75*phase(a,0,.79)+(calm?0:drift)
+ let side=Math.abs(d)
+ tile.style.transform='translate(-50%,-50%) translate3d('+(d*100)+'%,'+(-side*side*4+12*cut)+'%,'+(-side*side*4.3)+'vw) rotateY('+(-d*16)+'deg) rotateZ('+(-d*4.4)+'deg) scale('+(1+cut*.6)+')'
+ tile.style.opacity=clamp((narrow?2.4:3.85)-side)
+ tile.inert=side>(narrow?1.25:2.55)||cut>.15
+ })
+ $('.mast').style.transform='translateY('+(-a*75)+'%) scale('+(1+a*.55)+')'
+ $('.mast').style.opacity=1-phase(a,.18,.65)
+ $('.foot').style.opacity=1-phase(a,0,.24)
+ portal.style.clipPath='circle('+(cut*94)+'% at 50% 62%)'
+ portal.firstElementChild.style.transform='scale('+(1.7-cut*.7)+')'
+ portal.lastElementChild.style.opacity=phase(cut,.32,.86)
+ }
+ const r=film.getBoundingClientRect()
+ if(!calm&&(r.top>innerHeight||r.bottom<0))return
+ const t=calm?1:clamp((progress(film)-.035)/.89),fold=phase(t,.04,.37),logo=phase(t,.44,.62),into=phase(t,.67,.905),finish=phase(t,.86,.975)
+ const x=fold*(-23+8*logo)*(1-into),y=fold*(-35-290*phase(t,.34,.76)-35*into)
+ cube.style.transform='rotateX('+x+'deg) rotateY('+y+'deg) scale('+((.64+.36*fold)*(1-.99*into))+')'
+ cube.style.visibility=into>.995?'hidden':'visible'
+ faces.forEach((face,i)=>{
+ let col=i%3-1,row=i<3?-1:1
+ const open=1-fold, ry=[0,90,180,-90,0,0][i],rx=[0,0,0,0,90,-90][i]
+ face.style.transform='translate3d('+(col*open*(narrow?109:134))+'%,'+(row*open*(narrow?80:62))+'%,0) rotateZ('+(open*[5,-6,8,-7,4,-4][i])+'deg) rotateX('+(rx*fold)+'deg) rotateY('+(ry*fold)+'deg) translateZ(calc(var(--edge) * '+(.5*fold)+'))'
+ face.firstElementChild.style.opacity=1-logo
+ face.lastElementChild.style.opacity=logo
+ })
+ const rise=phase(t,.61,.79)
+ phone.style.transform='translateY('+(115*(1-rise))+'%) rotateZ('+(10*(1-rise))+'deg) scale('+(1.15-.15*rise)+')'
+ phone.style.opacity=rise
+ phone.firstElementChild.style.transform='scale('+(finish*.85)+')'
+ const k=t<.22?0:t<.48?1:t<.79?2:3
+ $('#popStep').textContent='0'+(k+1)+' / 04'
+ $('.popCaption').textContent=['브랜드마다 다른 성수의 풍경','여섯 장의 사진을 한 손으로 돌리면','팝업을 만나는 하나의 큐브','성수의 팝업이, 내 손안으로.'][k]
+ film.style.setProperty('--run',t*100+'%')
+}
+
 const slides=all('.cover'),photos=all('.photo'),chapters=all('article'),frames=all('.frames img'),links=all('nav a'),intro=$('.intro'),story=$('.story'),work=$('.work')
 const clamp=x=>Math.max(0,Math.min(1,x)),progress=el=>clamp(-el.getBoundingClientRect().top/Math.max(1,el.offsetHeight-el.firstElementChild.offsetHeight))
 function go(i){manual=i;if(calm){draw();return}window.scrollTo({top:scrollY+work.getBoundingClientRect().top+(work.offsetHeight-work.firstElementChild.offsetHeight)*(.08+.84*i/(projects.length-1)),behavior:'smooth'})}
@@ -185,12 +265,11 @@ $('.deck').ontouchstart=e=>touchX=e.touches[0].clientX
 $('.deck').ontouchend=e=>{let dx=touchX-e.changedTouches[0].clientX;if(Math.abs(dx)>50)step(Math.sign(dx))}
 function draw(){
  let a=calm?0:progress(intro),w=innerWidth<761
- photos.forEach((el,i)=>{let side=i-1;if(i===0)side=-1;if(i===1)side=1;if(i===2)side=0
- el.style.transform='translate(-50%,-50%) translateX('+(side*(45+52*a))+'%) translateY('+(side?5-22*a:4*a)+'%) rotate('+(side?side*(13+14*a):3-8*a)+'deg) scale('+(side?.91:1+.13*a)+')'})
- $('#lead').style.transform='translateY('+(-a*6)+'vh)';$('.foot').style.opacity=1-a
+ exhibit(a)
  const s=calm?0:clamp((progress(story)-.09)/.82)*2
+ story.style.setProperty("--chapter",s*50+"%")
  frames.forEach((el,i)=>{el.style.clipPath='inset('+(i?100*(1-clamp((s-i+.8)/.6)):0)+'% 0 0 0)';el.style.transform='scale('+(1+.12*clamp(s-i))+')'})
- chapters.forEach((el,i)=>{let delta=i-s,visible=calm||Math.abs(delta)<.5;el.inert=!visible;el.style.opacity=calm?1:clamp((.52-Math.abs(delta))*4);el.style.transform='translateY('+(calm?0:delta*65)+'px)'})
+ chapters.forEach((el,i)=>{let delta=i-s,visible=calm||Math.round(s)===i;el.inert=!visible;el.style.opacity=calm?1:clamp((.64-Math.abs(delta))*3);el.style.transform='translateY('+(calm?0:delta*65)+'px)'})
  let p=calm?manual:clamp((progress(work)-.08)/.84)*(projects.length-1)
  slides.forEach((el,i)=>{let d=i-p;el.style.pointerEvents=Math.abs(d)<1.45?'auto':'none';el.style.transform='translateX(-50%) translate3d('+(d*98)+'%,0,'+(-Math.abs(d)*230)+'px) rotateY('+(-d*31)+'deg)';el.style.opacity=clamp(1-Math.abs(d)*.58);el.style.zIndex=10-Math.round(Math.abs(d)*4);el.tabIndex=i===Math.round(p)?0:-1})
  if(selected!==Math.round(p)){selected=Math.round(p);$('#counter').textContent='0'+(selected+1)+' / 05　·　개인 작업';$('#visit').href=sites[selected];$('#landingTitle').textContent=projects[selected][1];$('#description').textContent=projects[selected][2]}
