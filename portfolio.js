@@ -119,7 +119,7 @@ function compare(i,m){
  el.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{if(j!==m)compare(i,j)})
  fit(el)
 }
-function fit(el){const f=el.querySelector('iframe');if(f)f.style.transform='scale('+f.parentNode.clientWidth/Number(f.width)+')'}
+function fit(el){const f=el.querySelector('iframe');if(f)f.style.transform='scale('+parseFloat(getComputedStyle(f.parentNode).width)/Number(f.width)+')'}
 const observer=new ResizeObserver(rows=>rows.forEach(r=>fit(r.target)))
 studies[3][6]='https://subcheck-mobile-tpwls4470.satinyshark14.chatgpt.site/'
 studies[3][7]='모바일 웹앱 열기'
@@ -313,6 +313,7 @@ const homeObserver=new IntersectionObserver(items=>items.forEach(({target,isInte
  target.dataset.visible=String(isIntersecting)
  if(isIntersecting&&!target.firstElementChild){
  const frame=document.createElement('iframe')
+ frame.width=390;frame.height=820
  frame.title='성수팝 모바일 홈 · 2026.11.25'
  frame.tabIndex=-1
  frame.src='preview/seongsu.html?v=12#home'
