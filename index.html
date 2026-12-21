@@ -410,21 +410,56 @@ body .remake1 h3{font-size:clamp(27px,3.05vw,54px)}
 .catalog{padding:60px 0}
 .parade{margin:50px 0}
 }
+
+body .opening{height:265svh;background:#0d213b;overflow:visible}
+.showStage{height:100svh;position:sticky;top:0;overflow:hidden;display:grid;place-items:center;color:#132f51;isolation:isolate;background:radial-gradient(ellipse at 48% 66%,#a2dddf 0,#dbe8f8 36%,#f5f8fd 75%)}
+.showStage:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 90%,#224e77,#091b34 74%);opacity:var(--night,0);z-index:-1}
+.introTitle,.turn,.flipGallery,.introNext{position:absolute;text-align:center}
+.introTitle{top:15%;width:100%}
+.introTitle small,.turn small{letter-spacing:.15em;font-weight:700}
+body .introTitle h1{font:850 min(10.2vw,15svh)/1 var(--title);letter-spacing:-.073em;margin:.07em 0;color:#102d53}
+.introTitle h1 span{color:#217d86}
+.flipGallery{inset:0;pointer-events:none;perspective:118vw;transform-style:preserve-3d}
+.flipGallery a{position:absolute;pointer-events:auto;top:60%;left:50%;width:min(23vw,47svh);height:min(27vw,40svh);border-radius:1vw;overflow:hidden;box-shadow:0 24px 50px -16px #041f4370;background:#254566;transform:translate(-50%,-50%) translate3d(calc(var(--i)*18vw),calc(var(--d)*1.4vh),calc(var(--d)*-16vw)) rotateY(calc(var(--i)*-14deg));outline:1px solid #ffffff80}
+.flipGallery img{width:100%;height:100%;object-fit:cover;display:block;transition:scale .6s}
+.flipGallery a:hover img,.flipGallery a:focus-visible img{scale:1.09}
+.flipGallery a span{position:absolute;bottom:0;left:0;right:0;text-align:left;color:white;font-size:15px;padding:28% 7% 7%;background:linear-gradient(transparent,#07182dee)}
+.turn{color:white;opacity:0;pointer-events:none;width:94%}
+.turn strong{display:block;font:850 min(13vw,21vh)/1.35 var(--title);letter-spacing:-.065em;color:#a3f1ea}
+.turn p{margin:0;font-size:clamp(17px,1.8vw,34px)}
+.introNext{bottom:6%;font-weight:700;z-index:3}
+.gauge{position:absolute;bottom:0;left:0;height:4px;background:#72e0e4;width:var(--step,0%)}
+.calm .opening,body:not(.filmReady) .opening{height:100svh}
+.story .frames{width:min(100%,435px,39svh);height:auto;max-height:none;aspect-ratio:9/16;margin:auto;background:#0c213a}
+.story .frames img{object-position:50% 42%}
+.story .frames .caption{background:#071629b8;color:white;padding:6px 12px;border-radius:30px}
+#popfilm .stage{perspective:920px;background:radial-gradient(ellipse at 55% 32%,#50805e 0,#143e30 48%,#061f19 90%)}
+#popfilm .facet{outline:0;box-shadow:inset 0 0 0 1px #d2f9bd55,inset -4px -5px 16px #0027144d}
+#popfilm .facet:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(145deg,#edffbd55,transparent 42%,#02140766),rgba(0,17,8,var(--shade,0))}
+#popfilm .stage .handset{box-shadow:0 34px 55px -12px #01140edf,6px 2px 0 #91a89c,10px 2px 0 #182c26;background:linear-gradient(145deg,#245840,#063728)}
+.stage .floorShadow{position:absolute;top:79%;left:50%;width:calc(var(--edge)*1.6);height:6%;border-radius:50%;background:#00110bb0;filter:blur(20px);transform:translateX(-50%)}
+.gameIntro p{max-width:35em}
+@media(max-width:760px){.introTitle{top:22%}body .introTitle h1{font-size:12.5vw;margin-top:.24em}.introTitle small,.turn small{font-size:12px}.flipGallery{perspective:215vw}.flipGallery a{width:52vw;height:min(71vw,39svh);border-radius:14px;top:56%}.turn strong{font-size:19vw}.turn p{max-width:18em;margin:auto}.story .frames{height:32svh;width:auto;aspect-ratio:9/14}.story .caption{display:none}}
+
+#about .playcase:has(video){display:flex;align-items:center;justify-content:center;background:#081931}
+#about .playcase:has(video) .backPlay{position:relative;width:min(62vw,116svh,1280px);aspect-ratio:16/9;order:2;overflow:hidden;border-radius:14px;box-shadow:0 26px 64px #030c1c99;z-index:1;flex-shrink:0;margin-right:3vw}
+.backPlay video{width:100%;height:100%;object-fit:contain;display:block;background:#061429}
+#about .playcase:has(video) .gameIntro{width:36%;align-items:start;flex-direction:column;padding:0 2.8vw 0 4vw;gap:3vh}
+.playcase:has(video) .gameIntro h3{font-size:clamp(32px,4vw,80px)}
+.playcase:has(video) .gameIntro p{font-size:clamp(16px,1.24vw,24px);max-width:25em}
+#about .playcase:has(video):before{content:"";position:absolute;inset:-20%;background:var(--still) center/cover;filter:blur(28px);opacity:.46;z-index:-2}
+#case5{--still:url(preview/s.jpg)}#case6{--still:url(preview/t.jpg)}
+@media(max-width:900px){#about .playcase:has(video){flex-direction:column;gap:4vh}#about .playcase:has(video) .backPlay{order:0;width:94%;margin:0}#about .playcase:has(video) .gameIntro{width:94%;padding:0 1vw}.playcase:has(video) .gameSteps{margin:14px 0}}
 </style></head>
 <body id="top"><header><a class="logo" href="#top">SEJIN <i>Park</i></a><button id="navBtn" aria-expanded="false" aria-controls="mainNav">메뉴</button><nav id="mainNav"><a href="#results">성과</a><a href="#story">기획</a><a href="#profile">소개</a><a href="#about">작품</a><a href="#work">랜딩</a><a href="#details">상세페이지</a><a href="#banners">배너</a><a href="#news">카드뉴스</a></nav><button id="motion">모션 끄기</button></header>
-<main><section class="opening" aria-label="포트폴리오 소개"><div class="wrap openingGrid">
-<div class="openingText"><small>박세진　 /　 서비스 기획 · UI/UX · 웹 퍼블리싱</small>
-<h1><span><b>반응을 읽고,</b></span><span><b>경험을 설계합니다<span class="dotEnd">.</span></b></span></h1>
-<a class="impactLink" href="#results"><strong><span id="headlineViews">365만</span> 회</strong> 누적 조회를 만든 콘텐츠 기획 <span>↓</span></a>
-</div>
-<a class="orbitArt" href="#popInfo" aria-label="성수팝 모바일 홈과 설계 보기">
-<div class="ellipses" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="floatWrap"><div class="mobileHome"></div></div>
-<div class="previewLabel">01　성수팝　↗</div>
-</a></div></section>
+<main><section class="opening" aria-label="작품에서 콘텐츠 기획으로"><div class="showStage">
+<div class="introTitle"><small>UI/UX DESIGN　·　WEB　·　CONTENT</small><h1>Selected Works<span>.</span></h1></div>
+<div class="flipGallery"><a href="#banners" aria-label="팀홀튼" style="--i:-4;--d:4"><img data-k="b7" alt=""><span>01　팀홀튼 ↗</span></a><a href="#details" aria-label="스탠리" style="--i:-3;--d:3"><img src="art/p5.webp" alt=""><span>02　스탠리 ↗</span></a><a href="#banners" aria-label="아디다스" style="--i:-2;--d:2"><img data-k="b10" alt=""><span>03　아디다스 ↗</span></a><a href="#work" aria-label="다이슨" style="--i:-1;--d:1"><img src="art/dyson.webp" alt=""><span>04　다이슨 ↗</span></a><a href="#work" aria-label="파이브가이즈" style="--i:0;--d:0"><img data-k="five" alt=""><span>05　파이브가이즈 ↗</span></a><a href="#banners" aria-label="코카콜라" style="--i:1;--d:1"><img data-k="b1" alt=""><span>06　코카콜라 ↗</span></a><a href="#details" aria-label="로지텍" style="--i:2;--d:2"><img src="art/p3.webp" alt=""><span>07　로지텍 ↗</span></a><a href="#banners" aria-label="한정선" style="--i:3;--d:3"><img data-k="b5" alt=""><span>08　한정선 ↗</span></a><a href="#news" aria-label="안국 데이트" style="--i:4;--d:4"><img src="folio/news22.webp" alt=""><span>09　안국 데이트 ↗</span></a></div>
+<div class="turn"><small>천방지축 이슬이　/　콘텐츠 기획</small><strong><b id="headlineViews">365만</b> 회</strong><p>매일 한 편씩, 시청자의 반응이 다음 영상의 기획이 됐습니다.</p></div>
+<a class="introNext" href="#results">콘텐츠 성과 보기　↓</a><div class="gauge"></div></div></section>
 <section id="results" class="metrics"><div class="wrap"><small>천방지축 이슬이　/　채널 운영 기록</small><div class="bar"><h2>하루 한 편의 실험</h2></div><div class="total"><b id="combined">365만</b><span>회</span></div><p>유튜브와 인스타그램 누적 조회수</p>
 <div class="stat"><strong><a target="_blank" rel="noopener" href="https://www.youtube.com/@천방지축이슬이">YouTube ↗</a></strong><b>250만 조회</b><span>구독자 약 3,770명</span><u style="--w:100%"></u></div><div class="stat"><strong><a target="_blank" rel="noopener" href="https://www.instagram.com/eeseul_ll/">Instagram ↗</a></strong><b>115만 조회</b><span>팔로워 1,000명</span><u style="--w:46%"></u></div><div class="stat"><strong>TikTok</strong><b>좋아요 5,555개</b><span>팔로워 600명</span></div><p class="note">2026년 12월 19일 기준 · 조회수 막대는 유튜브와 인스타그램만 비교합니다. 틱톡은 좋아요와 팔로워 수를 표시했습니다.</p><button class="reelBtn" onclick="openArt('reel','천방지축 이슬이 · 과자 편')">▶　과자 편 재생</button></div></section>
-<section id="story" class="story"><div class="pin"><div class="wrap scene"><div class="frames"><img data-k="4" alt="거울 앞 이슬이"><img data-k="0" alt="과자를 든 이슬이"><img data-k="3" alt="꼬마 탐정 이슬이"><span class="caption">천방지축 이슬이 · 시리즈 스틸</span></div><div class="words">
+<section id="story" class="story"><div class="pin"><div class="wrap scene"><div class="frames"><img src="art/iseul-4.webp" alt="거울 앞 이슬이"><img src="art/iseul-0.webp" alt="과자를 든 이슬이"><img src="art/iseul-3.webp" alt="꼬마 탐정 이슬이"><span class="caption">천방지축 이슬이 · 시리즈 스틸</span></div><div class="words">
 <article><small>01 / 시청자 설정</small><h2>손주가 보고 싶은 날,<br>어떤 영상을 볼까?</h2><p>손주를 그리워하는 50대 이상 여성을 떠올리며, 온 가족이 웃을 수 있는 아이의 한마디를 담았습니다.</p></article>
 <article><small>02 / 대표 에피소드 · 치킨 편</small><h2>“아빠, 눈 감아봐.”<br>조회수 22만 회</h2><p>아빠를 재우려는 이슬이. 마지막에 치킨을 몰래 먹는 장면으로 첫 대사의 의미를 뒤집었습니다.</p><a class="cta" target="_blank" rel="noopener" href="https://www.youtube.com/shorts/8mgIGZVVTJM">치킨 편 보기 ↗</a></article>
 <article><small>03 / 반응 분석과 다음 기획</small><h2>어디에서 웃을지,<br>언제 보여줄지.</h2><p>플랫폼별 반응을 비교해 다음 소재를 골랐습니다. 첫 3초에 상황을 보여주고, 대사 직전 표정으로 궁금증을 남겼습니다.</p><a class="cta" target="_blank" rel="noopener" href="https://www.youtube.com/@천방지축이슬이/shorts">쇼츠 모아보기 ↗</a></article>
@@ -443,4 +478,4 @@ body .remake1 h3{font-size:clamp(27px,3.05vw,54px)}
 <section id="news" class="collection"><div class="wrap"><small>03　/　SOCIAL CONTENT</small><h2>카드뉴스</h2><div class="newsDesk"><div class="newsFan"></div><div class="newsList"></div></div></div></section></main>
 <footer><strong>Sejin Park</strong><a href="https://github.com/tpwls4470" target="_blank" rel="noopener">GitHub ↗</a><a href="#top">처음으로 ↑</a></footer>
 <dialog><div class="bar"><b id="title"></b><button onclick="modal.close()">닫기 ×</button></div><div id="media"></div><div id="pager"></div></dialog>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script><script src="portfolio.js?v=16"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script><script src="portfolio.js?v=17"></script></body></html>

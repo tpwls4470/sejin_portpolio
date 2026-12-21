@@ -70,21 +70,21 @@ const studies=[
 'PC 확장이 동의한 서비스의 값을 읽고 서버가 계정과 시점을 확인합니다. 최신 기록만 반영하고 결제일과 알림 설정은 갱신 전 상태를 보존합니다.',
 '서비스마다 한도 표기가 달라 모르는 값은 비웠습니다. 중복 조회를 막고 재시도 경로를 뒀습니다. 딥 그린은 선택 상태에, 민트는 잔여량에 써서 두 정보를 구분했습니다.',
 '자동 수집에 실패했을 때도 판단할 수 있도록 마지막 확인 상태를 보여줍니다. 확장 0.8.0 작업 당시 테스트 86개를 통과했고, 장기 연결 안정성은 추가 검증이 필요합니다.'],
-['심해 해루질','3D 게임 · PC 웹','집게로 잡은 가재가 어창에 들어갈 때까지','게임 기획 · 조작 UX · 웹 UI 개선','12.15–17 · 주요 개선','PC 웹 공개','https://oceangame-seven.vercel.app/','게임 시작',
+['심해 해루질','3D 게임 · PC 웹','바닷속을 탐험하며 집게·채집망·작살로 해양 생물을 잡고, 판매한 돈으로 장비를 강화하는 1인칭 채집 게임입니다.','게임 기획 · 조작 UX · 웹 UI 개선','12.15–17 · 주요 개선','PC 웹 공개','https://oceangame-seven.vercel.app/','게임 시작',
 '도구별 포획 동작이 비슷했고 물고기가 시야 안에 갑자기 나타났습니다. 밝은 패널에 겹친 글씨도 읽기 어려웠습니다.',
 '수심·산소·체력을 살피며 집게로 가재를 들어 올리고, 채집망으로 작은 물고기를 뜨고, 작살에 맞은 물고기는 손으로 회수합니다.',
 '채집 → 어창·도감 → 판매 → 장비 강화 → 심해 탐험',
 'Three.js가 바다와 생물을 그립니다. 물고기는 이전 위치와 새 위치가 모두 시야 밖일 때만 재배치합니다. UI는 수중 상태와 상점 정보를 따로 표시합니다.',
 '끊겨 보이던 손가락을 하나로 연결해 관절을 따라 접히게 했습니다. 딥틸 단색 위에 블루그레이 설명과 민트 버튼을 놓고 유리 반사는 가장자리로 옮겼습니다.',
 '집게로 잡고 수납하는 시간을 약 1.94초에서 0.97초로 줄였습니다. 명중 이후에도 잡은 것이 어디로 가는지 보여줘야 한 번의 조작이 끝난다는 점을 배웠습니다.'],
-['스트레스룸','SMASH ROOM · 3D 웹 게임','눈을 감아도 바닥의 차이가 들리도록','공간 연출 · 효과음 · 렌더링 검증','12.15 · 개선안 병합','웹 게임 · 메인 브랜치 반영','','',
+['스트레스룸','SMASH ROOM · 3D 웹 게임','집과 사무실에서 물건을 집어 던지거나 힘을 모아 부수며 연속 파괴 점수를 쌓는 3D 액션 게임입니다.','공간 연출 · 효과음 · 렌더링 검증','12.15 · 개선안 병합','웹 게임 · 메인 브랜치 반영','','',
 '집과 사무실의 질감이 비슷하고 걷는 소리가 없었습니다. 물건을 부수기 전까지는 공간의 차이를 느끼기 어려웠습니다.',
 '갈색 마루에서 러그로 이동하면 발소리가 부드러워집니다. 청회색 사무실에는 짧은 카펫 소리, 회갈색 폐아파트에는 단단한 콘크리트 소리를 붙였습니다.',
 '장소 선택 → 이동 → 물건 들기 → 충전·투척 → 파손',
 '바닥에 닿은 이동 거리로 발소리를 내고 착지는 따로 처리합니다. 내구도가 소진되면 파편과 재질별 소리를 함께 재생합니다.',
 '반복되는 난간과 블라인드는 묶어 그리고 파괴할 가구는 개별로 남겼습니다. 동시 재생은 12개로 제한하고 차콜 메뉴에 주황색으로 선택을 표시했습니다.',
 '고정 시점 테스트에서 폐아파트의 프레임당 렌더링 호출은 133회에서 95회로 줄었습니다. 삼각형 수는 늘어 실제 기기의 파편 밀집 구간은 별도 검증이 필요합니다.'],
-['타이어 파이트','1 대 1 대전 · 웹 게임','한쪽 발을 빼는 순간, 승부가 끝납니다.','대전 규칙 · 선수 동작 · 화면 연출','2026.12 · 작업 기록','웹 게임 공개','https://tire-fight-boxing.satinyshark14.chatgpt.site','게임 시작',
+['타이어 파이트','1 대 1 대전 · 웹 게임','두 선수가 같은 타이어에 한 발씩 넣고, 20초 동안 펀치와 회피로 점수를 겨루는 1대1 복싱 게임입니다.','대전 규칙 · 선수 동작 · 화면 연출','2026.12 · 작업 기록','웹 게임 공개','preview/fight.html','게임 시작',
 '두 선수가 한 타이어에 발을 넣는 규칙은 글로만 읽으면 낯섭니다. 키 차이로 시선과 타점이 어긋나면 가까이에서 주먹이 닿아도 타격이 어색해 보였습니다.',
 '관중의 환호와 함께 두 선수가 등장하고 한쪽 발을 타이어 안에 넣습니다. 경기가 시작되기 전에 거리 제한을 동작으로 보여줍니다.',
 '선수 등장 → 발 위치 고정 → 근접 공방 → 승패 판정',
@@ -137,6 +137,8 @@ const playing=new IntersectionObserver(entries=>entries.forEach(({target,isInter
 }),{threshold:.18})
 function syncPlay(target){
  const active=target.dataset.inview==='true'&&!calm&&!document.hidden&&target.dataset.paused!=='true'
+ const movie=target.querySelector('video')
+ if(movie){movie.muted=true;if(active)movie.play().catch(()=>{});else movie.pause();return}
  if(active&&!target.firstElementChild){
  const f=document.createElement('iframe')
  f.title=target.dataset.name+' 자동 플레이';f.tabIndex=-1;f.allow='autoplay'
@@ -151,10 +153,11 @@ document.addEventListener('visibilitychange',resetGames)
 function gameCase(box,i,d,order,action){
  box.classList.add('playcase')
  const n=i-4
- box.innerHTML='<div class="backPlay" aria-hidden="true" data-name="'+d[0]+'" data-game="'+n+'"></div><div class="gameIntro"><div><small>0'+(order+1)+'　/　'+d[1]+(i===5?' · 플레이 장면 재렌더링':'')+'</small><h3>'+d[0]+'</h3><p>'+d[2]+'</p><div class="gameSteps">'+briefs[i].slice(2,5).map(w=>'<span>'+w+'</span>').join('')+'</div>'+action+'<button class="readPlay">설계 보기 ＋</button></div><button class="pausePlay">Ⅱ　배경 멈춤</button></div>'
+ box.innerHTML='<div class="backPlay" aria-hidden="true" data-name="'+d[0]+'" data-game="'+n+'"></div><div class="gameIntro"><div><small>0'+(order+1)+'　/　'+d[1]+(i>4?' · 실제 플레이':'')+'</small><h3>'+d[0]+'</h3><p>'+d[2]+'</p><div class="gameSteps">'+briefs[i].slice(2,5).map(w=>'<span>'+w+'</span>').join('')+'</div>'+action+'<button class="readPlay">설계 보기 ＋</button></div><button class="pausePlay">Ⅱ　재생 멈춤</button></div>'
  const back=box.querySelector('.backPlay'),pause=box.querySelector('.pausePlay')
+ if(n>0)back.innerHTML='<video muted playsinline preload="none" loop poster="preview/'+(n===1?'s':'t')+'.jpg" src="preview/'+(n===1?'s':'t')+'.webm"></video>'
  playing.observe(back)
- pause.onclick=()=>{const stop=back.dataset.paused!=='true';back.dataset.paused=String(stop);pause.textContent=stop?'▶　배경 재생':'Ⅱ　배경 멈춤';syncPlay(back)}
+ pause.onclick=()=>{const stop=back.dataset.paused!=='true';back.dataset.paused=String(stop);pause.textContent=stop?'▶　다시 재생':'Ⅱ　재생 멈춤';syncPlay(back)}
  box.querySelector('.readPlay').onclick=()=>{
  $('#title').textContent=d[0]+' · 프로젝트 기록'
  $('#pager').replaceChildren()
@@ -409,20 +412,8 @@ function motionDesign(){
  effects?.revert()
  if(calm)return
  effects=gsap.context(()=>{
- const introMotion=gsap.timeline({defaults:{ease:'power3.out'}})
- introMotion.from('.openingText small',{y:14,opacity:0,duration:.55})
- .from('.openingText h1 b',{yPercent:115,duration:.95,stagger:.13},.09)
- .from('.floatWrap',{rotationY:-55,rotationZ:-14,scale:.7,opacity:0,duration:1.22},.05)
- .from('.ellipses i',{scale:.3,opacity:0,duration:.92,stagger:.13},.15)
- .from('.impactLink,.previewLabel',{opacity:0,y:18,stagger:.09,duration:.68},.69)
  gsap.from('.catalog h2',{x:65,opacity:0,duration:.75,scrollTrigger:{trigger:'.catalog',start:'top 86%'}})
  for(const el of all('.remakeInner,.gameIntro'))gsap.from(el.children,{y:36,opacity:0,duration:.82,stagger:.13,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 96%',once:true}})
- gsap.to('.ellipses',{rotation:360,duration:65,ease:'none',repeat:-1})
- gsap.to('.floatWrap',{y:-11,duration:2.6,ease:'sine.inOut',repeat:-1,yoyo:true})
- gsap.timeline({scrollTrigger:{trigger:'.opening',start:'top top',end:'bottom 10%',scrub:.42}})
- .to('.openingText',{yPercent:-42,opacity:0,ease:'power1.in'},0)
- .to('.orbitArt',{yPercent:19,rotation:-8,scale:.82,ease:'none'},0)
- .to('.ellipses i',{scale:1.5,opacity:0,stagger:.03},0)
  gsap.from('#results .total',{scale:.7,xPercent:-5,opacity:0,transformOrigin:'left',scrollTrigger:{trigger:'#results',start:'top 92%',end:'top 28%',scrub:.35}})
  for(const group of all('.studyBody')){
  gsap.from(group.querySelectorAll('.route>div,.matrix tr'),{y:18,opacity:0,duration:.52,stagger:.085,ease:'power2.out',scrollTrigger:{trigger:group.querySelector('.route'),start:'top 94%',once:true}})
@@ -431,6 +422,37 @@ function motionDesign(){
  gsap.from(scene.querySelectorAll('.choice button'),{x:-28,opacity:0,stagger:.07,duration:.55,scrollTrigger:{trigger:scene,start:'top 88%',once:true}})
  gsap.from(scene.querySelector('.single'),{clipPath:'inset(0 0 92% 0)',duration:.92,ease:'power3.out',scrollTrigger:{trigger:scene.querySelector('.single'),start:'top 92%',once:true}})
  }
+ document.body.classList.add('filmReady')
+ const deck=all('.flipGallery a'), scene=$('.showStage'),caption=$('.introTitle'),outro=$('.turn')
+ const camera={p:0}
+ function project(){
+ const t=camera.p,small=innerWidth<761,w=innerWidth,pass=phase(t,0,.66),fly=phase(t,.32,.84)
+ const travel=small?2.7:1.76
+ scene.style.setProperty('--night',phase(t,.19,.69))
+ scene.style.setProperty('--step',100*t+'%')
+ caption.style.transform='translateY('+(-130*phase(t,.03,.4))+'%)'
+ caption.style.opacity=1-phase(t,.04,.31)
+ $('.introNext').style.color=t>.41?'#bdebe9':'#173752'
+ const reveal=phase(t,.64,.91)
+ outro.style.transform='scale('+(.45+.55*reveal)+') translateY('+(30-30*reveal)+'%)'
+ outro.style.opacity=reveal
+ deck.forEach((el,k)=>{
+ let d=k-4+1.42*(1-pass)-travel*pass,abs=Math.abs(d)
+ let exit=phase(fly,Math.min(.42,abs*.08),1)
+ let x=d*(small?.46:.205)*(1+exit*.95),z=-abs*(small?.34:.146)+(small?1.35:.86)*exit
+ let y=-pass*innerHeight*.095+Math.min(3,abs)*innerHeight*.017+Math.sin(k*2+t*5)*innerHeight*.016
+ let ry=-Math.tanh(d*.77)*49,rz=Math.tanh(d)*5*(1-exit)
+ el.style.transform='translate(-50%,-50%) translate3d('+x*w+'px,'+y+'px,'+z*w+'px) rotateY('+ry+'deg) rotateZ('+rz+'deg)'
+ el.style.opacity=1-phase(exit,.44,.96)
+ el.inert=exit>.65
+ })
+ }
+ project()
+ gsap.from('.introTitle',{y:36,autoAlpha:0,duration:.88,ease:'power3.out',clearProps:'opacity,visibility,transform',onComplete:project})
+ gsap.from('.flipGallery img',{clipPath:'inset(100% 0 0 0)',stagger:{each:.075,from:'center'},duration:.86,ease:'power3.inOut'})
+ gsap.to(camera,{p:1,ease:'none',onUpdate:project,scrollTrigger:{trigger:'.opening',start:'top top',end:'bottom bottom',scrub:.3,onRefresh:project}})
+ return ()=>{document.body.classList.remove('filmReady');deck.forEach(el=>{el.style.removeProperty('transform');el.style.removeProperty('opacity');el.inert=false});[caption,outro,scene,$('.introNext')].forEach(el=>el.removeAttribute('style'))}
+
  })
  ScrollTrigger.refresh()
 }
@@ -439,32 +461,17 @@ $('#case0 .studyBody').id='popInfo'
 $('#case0 .studyHead').insertAdjacentHTML('afterend','<div id="popfilm"><div class="stage"><div class="eyebrow"><span>SEONGSU POP</span><span id="popStep"></span></div><div class="handset">'+brand+'</div><div id="cube" aria-hidden="true">'+popPhotos.map((src,i)=>'<div class="facet" style="background:'+['#16633f','#18492d','#26734b','#145033','#328357','#195532'][i]+'"><img src="'+src+'" alt="">'+brand+'</div>').join('')+'</div><div class="popCaption"></div><a class="skip" href="#popInfo">설계 과정 ↓</a></div></div>')
 const film=$('#popfilm'),cube=$('#cube'),faces=all('.facet'),phone=$('.handset')
 const stage=film.firstElementChild
-stage.insertAdjacentHTML('afterbegin','<div class="halo" aria-hidden="true"></div><div aria-hidden="true" class="orbitBox"><i></i><i></i><i></i></div><div class="sparkField" aria-hidden="true">'+Array.from({length:72},(_,n)=>'<i style="left:'+((n*67.731)%100)+'%;top:'+((n*n*1.717+n*23)%100)+'%;--s:'+(2+n%5)+'px"></i>').join('')+'</div><div class="ripple" aria-hidden="true"></div>')
-const rings=all('.orbitBox i'),spark=$('.sparkField'),halo=$('.halo'),pulse=$('.ripple')
-function lightScene(t,fold,into){
- const blast=phase(t,.32,.55),echo=phase(t,.77,.97)
- const progress=t<.65?blast:echo
- const strength=Math.sin(Math.PI*progress)
- halo.style.transform='rotate('+(t*235)+'deg) scale('+(1+.28*strength)+')'
- halo.style.opacity=.44+strength*.56
- pulse.style.opacity=strength*.88
- pulse.style.transform='scale('+(progress*4+.65)+')'
- spark.style.transform='rotate('+((t-.5)*44)+'deg) scale('+(1+strength*.36)+')'
- spark.style.opacity=.24+.6*strength
- stage.style.setProperty('--sweep',(-155+310*phase(t,.44,.64))+'%')
- rings.forEach((ring,i)=>{
-   ring.style.transform='rotate('+([-23,36,12][i]+t*[78,-53,35][i])+'deg) scale('+(1.34-.53*fold+.12*i-.48*into)+') scaleY('+(0.34+.09*i)+') rotate('+((i+1)*135+t*(i%2?-360:400))+'deg)'
-   ring.style.opacity=(.24+.59*fold)*(1-.85*into)
- })
-}
+stage.insertAdjacentHTML('afterbegin','<div class="floorShadow"></div>')
 const ease=x=>x*x*(3-2*x),phase=(x,l,r)=>ease(clamp((x-l)/(r-l)))
 function exhibit(){
  const narrow=innerWidth<761
  const r=film.getBoundingClientRect()
  if(!calm&&(r.top>innerHeight||r.bottom<0))return
  const t=calm?1:clamp((progress(film)-.035)/.89),fold=phase(t,.04,.37),logo=phase(t,.44,.62),into=phase(t,.67,.905),finish=phase(t,.86,.975)
- lightScene(t,fold,into)
- const x=fold*(-23+8*logo)*(1-into),y=fold*(-35-290*phase(t,.34,.76)-35*into)
+ stage.style.setProperty('--sweep',(-155+310*phase(t,.42,.62))+'%')
+ stage.querySelector('.floorShadow').style.opacity=fold*(1-into)
+ stage.style.backgroundPosition=(30+t*50)+'% 50%'
+ const x=fold*(-30+8*logo)*(1-into),y=fold*(-34-270*phase(t,.34,.76)-56*into)
  cube.style.transform='rotateX('+x+'deg) rotateY('+y+'deg) scale('+((.64+.36*fold+.075*Math.sin(phase(t,.29,.5)*Math.PI))*(1-.99*into))+')'
  cube.style.visibility=into>.995?'hidden':'visible'
  faces.forEach((face,i)=>{
@@ -472,11 +479,12 @@ function exhibit(){
  face.style.backfaceVisibility=fold>.98?"hidden":"visible"
  const open=1-fold, ry=[0,90,180,-90,0,0][i],rx=[0,0,0,0,90,-90][i]
  face.style.transform='translate3d('+(col*open*(narrow?109:134))+'%,'+(row*open*(narrow?80:62))+'%,0) rotateZ('+(open*[5,-6,8,-7,4,-4][i])+'deg) rotateX('+(rx*fold)+'deg) rotateY('+(ry*fold)+'deg) translateZ(calc(var(--edge) * '+(.5*fold)+'))'
+ face.style.setProperty('--shade',String(.38*fold*(i===4?.02:1-Math.max(0,Math.cos((ry+y+32)*Math.PI/180)))))
  face.firstElementChild.style.opacity=1-logo
  face.lastElementChild.style.opacity=logo
  })
  const rise=phase(t,.61,.79)
- phone.style.transform='translateY('+(115*(1-rise))+'%) rotateZ('+(10*(1-rise))+'deg) scale('+(1.15-.15*rise)+')'
+ phone.style.transform='rotateY('+(-33*(1-into))+'deg) translateY('+(115*(1-rise))+'%) rotateZ('+(10*(1-rise))+'deg) scale('+(1.15-.15*rise)+')'
  phone.style.opacity=rise
  phone.firstElementChild.style.transform='scale('+(finish*.85)+')'
  const k=t<.22?0:t<.48?1:t<.79?2:3
@@ -492,7 +500,7 @@ function draw(){
  exhibit()
  const s=calm?0:clamp((progress(story)-.09)/.82)*2
  story.style.setProperty("--chapter",s*50+"%")
- frames.forEach((el,i)=>{el.style.clipPath='inset('+(i?100*(1-clamp((s-i+.8)/.6)):0)+'% 0 0 0)';el.style.transform='scale('+(1+.12*clamp(s-i))+')'})
+ frames.forEach((el,i)=>{el.style.clipPath='inset('+(i?100*(1-clamp((s-i+.8)/.6)):0)+'% 0 0 0)';el.style.transform='scale('+(1+.025*clamp(s-i))+')'})
  chapters.forEach((el,i)=>{let delta=i-s,visible=calm||Math.round(s)===i;el.inert=!visible;el.style.opacity=calm?1:clamp((.64-Math.abs(delta))*3);el.style.transform='translateY('+(calm?0:delta*65)+'px)'})
  document.documentElement.style.setProperty('--progress',100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)+'%')
  links.forEach(x=>{let r=$(x.hash).getBoundingClientRect();x.classList.toggle('active',r.top<160&&r.bottom>160)})
