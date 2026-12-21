@@ -243,6 +243,7 @@ const menu=document.createElement('div');menu.className='caseMenu';host.append(m
 const caseLinks=all('.caseMenu a'),boxes=all('.study')
 let currentCase=-1
 function highlight(){
+ if(document.body.classList.contains('inCover'))return
  const n=boxes.findIndex(b=>{let r=b.getBoundingClientRect();return r.top<innerHeight*.48&&r.bottom>innerHeight*.48})
  if(currentCase===n)return;currentCase=n
  caseLinks.forEach((a,i)=>a.classList.toggle('chosen',n===i))
@@ -326,14 +327,7 @@ function focusNews(index){
  })
 }
 focusNews(0)
-const cv=$('.resume'),cvBlocks=all('.cvGrid>div'),person=$('.portrait')
 function collections(){
- const v=cv.getBoundingClientRect()
- if(calm||v.bottom>0&&v.top<innerHeight){
- const t=calm?1:phase(1-v.top/innerHeight,.04,.64)
- person.style.transform='perspective(900px) rotateY('+(-70*(1-t))+'deg) scale('+(.8+.2*t)+')'
- cvBlocks.forEach((el,i)=>{const q=calm?1:phase(1-v.top/innerHeight,.04+i*.075,.47+i*.075);el.style.opacity=q;el.style.transform='translateY('+(1-q)*70+'px)'})
- }
  const nr=desk.getBoundingClientRect()
  if(!calm&&nr.top<innerHeight&&nr.bottom>0&&!desk.matches(':hover,:focus-within')){
  const n=Math.round(clamp((innerHeight*.6-nr.top)/nr.height)*8)
@@ -489,152 +483,266 @@ function exhibit(){
 const photos=all('.photo'),chapters=all('article'),frames=all('.frames img'),links=all('nav a'),story=$('.story'),work=$('.work')
 const clamp=x=>Math.max(0,Math.min(1,x)),progress=el=>clamp(-el.getBoundingClientRect().top/Math.max(1,el.offsetHeight-el.firstElementChild.offsetHeight))
 
-// Only transforms inside the sticky intro are scrubbed. The real profile stays in the page flow.
+// Independent, compositor-driven intro. Distances are measured in screen heights.
 const cover=$('.prologue'),aperture=$('.aperture'),sheet=$('.profileSheet'),field=$('.field')
-const jump=$('.unseal'),coverBand=$('.folioBand'),coverLabels=all('.folioLabel,.coverTools')
-const leaves=all('.field img').map((img,i)=>{
- const blade=document.createElement('div')
- blade.className='blade'
- img.replaceWith(blade)
- blade.append(img,img.cloneNode())
- return blade
-})
-const beats={gather:[.026,.203],spin:[.17,.52],separate:[.43,.666],title:[.683,.773],turn:[.811,.891],zoom:[.875,.994]}
-const cues=Object.fromEntries(Object.keys(beats).map(key=>[key,0]))
-const coverSequence=window.gsap?.timeline({paused:true})
-if(coverSequence){
- for(const [key,[from,to]] of Object.entries(beats)){
-   coverSequence.to(cues,{[key]:1,duration:to-from,ease:key==='zoom'?'power2.inOut':'sine.inOut'},from)
- }
- coverSequence.to({},{duration:.006},.994)
-}
 const renderCover=(()=>{
- const tau=Math.PI*2,lerp=(x,y,t)=>x+(y-x)*t
- const angle=x=>Math.atan2(Math.sin(x),Math.cos(x))
- const count=leaves.length,center=(count-1)/2
- let w=0,h=0,t=0,raf=0,last=0,cycle=0,rotation=0,px=0,py=0
- let radius=0,unit=0,columns=0,gutter=0,bandHeight=0,tw=0,th=0
- function size(W,H){
-   w=W;h=H
-   const portrait=w<=h
-   columns=portrait?4:6
-   gutter=Math.max(4,Math.round(Math.min(w,h)*.012))
-   bandHeight=h*(portrait?.207:.24)
-   tw=(w-(columns+1)*gutter)/columns
-   th=((h-bandHeight)*.5-gutter)/(12/columns)-gutter
-   unit=portrait?Math.min(h*.165,w*.23):Math.min(h*.185,w*.14)
-   radius=Math.min(w*(portrait?.437:.302),h*.48)
-   field.style.perspective=radius*4.65+'px'
-   coverBand.style.height=bandHeight+'px'
- }
- // A camera looking down onto a circle. Each leaf stands along a radius, like a page.
- function paint(now){
-   raf=0
-   const dt=Math.max(0,Math.min(70,now-last))*.001
-   last=now
-   const {gather,spin,separate,title,turn,zoom}=cues
-   if(!calm&&!document.hidden&&(t<.083||t>.213&&t<.43)){
-     cycle=(cycle+dt*(1-phase(t,.005,.083)))%9.45
-     rotation=(rotation+dt*.24*phase(t,.213,.25)*(1-phase(t,.37,.43)))%tau
-     raf=requestAnimationFrame(paint)
+ const jump=$('.unseal'),band=$('.folioBand'),plate=$('.bandPlate'),lens=$('.lens'),shade=$('.nightWash')
+ const caption=$(".bandCaption"),words=all('.titlePiece'),controls=all('.folioLabel,.coverTools'),motion=$('#introMotion')
+ const tau=2*Math.PI,mix=(a,b,q)=>a+(b-a)*q,wrap=x=>Math.atan2(Math.sin(x),Math.cos(x))
+ const fade=(el,n)=>{const v=String(n);if(el.style.opacity!==v)el.style.opacity=v}
+ const inert=(el,on)=>{if(el.inert!==on)el.inert=on}
+ const visible=(el,on)=>{const v=on?'visible':'hidden';if(el.style.visibility!==v)el.style.visibility=v}
+ const shift=(x,y,z=0)=>'translate3d('+x+'px,'+y+'px,'+z+'px)'
+ const curve=window.gsap?.parseEase('sine.inOut')||ease
+ const smooth=(v,a,b)=>curve(clamp((v-a)/(b-a)))
+ const names=['겨울 국내 여행지','니베아 맨 립케어','교촌 치킨','저스트보니 겨울 세일','나랑드사이다','팀홀튼 크리스마스','로지텍 LIFT','한정선 찰떡궁합','메타 AI 글래스','일본 여행 전 꿀팁','스탠리 텀블러','아디다스 데일리룩','Five Guys','코카콜라','카스','쿠팡 숨은 꿀템','다이슨','필립스 전기면도기','겨울 안국 데이트','라운드랩','저스트보니 기모 데님','TENDER 닭가슴살','진짜 초콜릿 고르기','터치스크린 맥북 활용법','모두의 AI 사용법']
+ const cards=all('.field img').map((im,i)=>{
+   const el=document.createElement('button'),src=im.getAttribute('src')||'',key=im.dataset.k
+   el.className='blade';el.type='button';el.setAttribute('aria-label',names[i]+' 확대')
+   im.replaceWith(el);el.append(im,im.cloneNode())
+   el.onclick=()=>{
+     if(!im.naturalWidth)return
+     const picture=im.cloneNode()
+     picture.className='introFull';picture.alt=names[i]
+     $('#title').textContent=names[i];$('#pager').replaceChildren()
+     $('#media').replaceChildren(picture);modal.showModal();modal.scrollTop=0
    }
-   const pitch=.34+.044*Math.sin(spin*Math.PI)
-   const wheelScale=.91+.09*phase(t,.197,.38)
-   const wheel=radius*wheelScale
-   const pivot=rotation+spin*3.62
-   const yOffset=h*.006
-   const mobile=w<=h
-   const wall=bandHeight+(h-bandHeight)*zoom
-   leaves.forEach((el,i)=>{
-     const middle=i===center
-     const j=i<center?i:i-1
-     const side=j<12?-1:1,col=j%columns,row=Math.floor((j%12)/columns)
-     const z=((i*11%count+.31)/count+cycle/9.45)%1
-     const a=i*tau/count+.16*Math.sin(i*29+z*2)
-     // At 1280 x 720 the middle-distance works travel around 65 px per second.
-     const travel=(.565*Math.exp(1.09*z)-.34)*Math.min(h,w*.75)
-     const x0=Math.sin(a)*travel+px*z
-     const y0=Math.cos(a)*travel*(mobile?Math.min(1.7,h/w):1)+py*z
-     const startSize=unit*(.74+.55*z)
-     const opacity=phase(z,0,.11)*(1-phase(z,.92,1))
-     const g=phase(gather,(i%4)*.018,.93+(i%4)*.022)
-     const q=phase(separate,(i*7%count)*.012,.69+(i*7%count)*.012)
-     const b=i*tau/count+pivot
-     const d=wheel*.735
-     const phi=angle(i*tau/count+Math.PI*.5)
-     const heading=phi+pivot
-     const spinEnd=angle(phi+rotation+3.62)+(spin-1)*3.62
-     const twist=(1-q)*(1-g)*(.84*Math.sin(i*11+z*1.7))
-     const yaw=lerp(.62*Math.cos(i*7-z*3),heading,g)-spinEnd*q
-     const depth=Math.cos(b)*d
-     const x1=Math.sin(b)*d
-     const y1=depth*Math.sin(pitch)+yOffset
-     const z1=depth*Math.cos(pitch)
-     const xx=middle?0:(col-(columns-1)/2)*(tw+gutter)
-     const yy=middle?0:side*(wall/2+gutter+th*.5+(side<0?12/columns-1-row:row)*(th+gutter))
-     const arc=Math.sin(Math.PI*q)
-     const x=lerp(lerp(x0,x1,g),xx,q)+arc*(xx*.28+Math.sin(b)*wheel*.42)
-     const y=lerp(lerp(y0,y1,g),yy,q)+arc*(middle?0:side*wheel*(.36+.23*Math.cos(i)))
-     const depthZ=(1-q)*z1*g+arc*wheel*.26
-     const cw=lerp(lerp(startSize,wheel*.53,g),tw,q)
-     const ch=lerp(lerp(startSize*.85,wheel*.717,g),middle?Math.min(th,bandHeight*.86):th,q)
-     const rx=(.46*Math.sin(i*3+z*3)*(1-g)-g*pitch)*(1-q)
-     const ry=yaw+(middle?Math.PI*.5*phase(title,0,.42):0)
-     el.style.width=cw+'px';el.style.height=ch+'px'
-     el.style.borderRadius=Math.max(3,Math.min(cw,ch)*.042)+'px'
-     el.style.opacity=middle&&title>=.42?0:lerp(opacity,1,g)
-     el.style.transform='translate3d(-50%,-50%,0) translate3d('+x+'px,'+y+'px,'+depthZ+'px) rotateX('+rx+'rad) rotateY('+ry+'rad) rotateZ('+(twist+arc*.23*Math.sin(i*22))+'rad)'
-     const blur=(1-g)*(1-phase(z,.055,.31))*2.7+g*(1-q)*Math.pow(Math.abs(Math.cos(b)),5)*1.25
-     const filter=blur>.12?'blur('+blur.toFixed(1)+'px)':'none'
-     for(const face of el.children)if(face.style.filter!==filter)face.style.filter=filter
+   const aspect=src.startsWith('folio/')?1.25:src.includes('dyson')?1238/2200:src?614/480:key==='five'?.75:key==='b10'?818/460:1
+   return {el,im,i,aspect,a:i*tau/25,offset:((i*11)%25+.31)/25,delay:(i*7%25)/25,face:i===12}
+ })
+ let w=0,h=0,narrow=false,radius=0,unit=0,travel=0,end=0,last=0,raf=0,run=0,target=0,spin=0,clock=0
+ let previousCalm=null,wheelMode=false,gridMode=false,playing=false,needsSize=true,layerEnd=false
+ function layout(){
+   stopFlight()
+   w=aperture.clientWidth;h=aperture.clientHeight;narrow=w<=h
+   radius=Math.min(w*(narrow?.36:.223),h*.343)
+   unit=narrow?Math.min(h*.16,w*.23):Math.min(h*.183,w*.14)
+   lens.style.perspective=radius*5.3+'px'
+   const columns=w<600?2:w<920?3:w<1180?4:w<1840?5:6
+   const gap=Math.round(Math.max(8,Math.min(w,h)*.016)),margin=Math.max(gap,Math.round(w*.026))
+   const cell=Math.floor((w-margin*2-(columns-1)*gap)/columns),bottom=Array(columns).fill(0)
+   // Size once at each breakpoint. Keep the native artwork ratio even in the stack.
+   for(const c of cards){
+     if(c.im.naturalWidth)c.aspect=c.im.naturalHeight/c.im.naturalWidth
+     const col=bottom.indexOf(Math.min(...bottom))
+     c.thumb=null;c.width=cell;c.height=Math.round(cell*c.aspect)
+     c.x=(col-(columns-1)*.5)*(cell+gap)
+     c.y=bottom[col]+gap+c.height/2-h/2
+     bottom[col]+=c.height+gap
+     c.el.style.cssText='width:'+cell+'px;height:'+c.height+'px;margin-left:'+(-cell/2)+'px;margin-top:'+(-c.height/2)+'px;border-radius:'+Math.max(4,cell*.035)+'px'
+     c.flying=unit/Math.max(cell,c.height*.87)
+     c.onWheel=Math.min(radius*.578/cell,radius*.745/c.height)
+     c.stacked=Math.min(w*(narrow?.57:.29)/cell,h*.32/c.height)
+   }
+   const overflow=Math.max(0,Math.max(...bottom)+gap-h)
+   travel=overflow/h
+   const total=(6.84+travel)*h
+   cover.style.height=calm?'100svh':(total+h)+'px'
+   end=calm?0:total
+   const y=(narrow?.12:.13)*h
+   words.forEach((word,i)=>{
+     const width=w*(i?(narrow?.46:.382):(narrow?.31:.25)),height=Math.min(h*(narrow?.088:.15),width*(i?.28:.41))
+     const finalW=Math.min(w*(i?(narrow?.848:.54):(narrow?.625:.38)),h*(i?1.12:.82))
+     const finalH=Math.min(h*(narrow?.13:.205),finalW*(i?.28:.41))
+     word.style.width=finalW+'px';word.style.height=finalH+'px'
+     word.path={x:w*(i?(narrow?.396:.329):.036),y:y-height*.5,sx:width/finalW,sy:height/finalH,
+       tx:i?w*.958-finalW:w*.04,ty:i?h*.949-finalH:h*.043}
+   })
+   field.style.transform="none";wheelMode=false;gridMode=false;needsSize=false
+ }
+ function typography(t){
+   const split=smooth(t,1.21,1.84),exit=phase(t,2.22,2.64)
+   const showing=t>.19&&t<2.64
+   visible(band,showing);inert(band,t<.72||t>1.27)
+   if(!showing)return
+   const panel=phase(t,.2,.76)*(1-phase(t,1.21,1.58))
+   plate.style.transform='translate3d(0,'+(-104*(1-panel))+'%,0)'
+   fade(plate,panel)
+   fade(caption,phase(t,.85,.98)*(1-phase(t,1.19,1.31)))
+   words.forEach((word,i)=>{
+     const p=word.path,q=phase(t,i?.26:.19,i?.91:.84),s=i?1:-1
+     const x=mix(p.x,p.tx,split)+s*w*(.21*(1-q)+.28*exit)
+     const y=mix(p.y,p.ty,split)+h*(.105*(1-q)+s*.17*exit)
+     word.style.transform=shift(x,y)+' rotate('+s*(1-q)*12+'deg) scale('+mix(p.sx,1,split)+','+mix(p.sy,1,split)+')'
+     fade(word,q*(1-exit))
+     const k=phase(t,1.23,1.68)
+     const from=i?[16,41,77]:[134,226,223],to=i?[13,125,133]:[16,41,77]
+     word.style.color='rgb('+from.map((n,j)=>Math.round(mix(n,to[j],k))).join(',')+')'
    })
  }
- function render(){
-   const r=cover.getBoundingClientRect(),H=aperture.clientHeight,W=aperture.clientWidth
-   const p=calm?0:clamp(-r.top/Math.max(1,r.height-H))
-   const active=calm?r.bottom>64:p<.991
-   document.body.classList.toggle('inCover',active)
-   if($('#introMotion').textContent!==$('#motion').textContent)$('#introMotion').textContent=$('#motion').textContent
-   if(t===1&&p===1&&w===W&&h===H)return
-   if(w!==W||h!==H)size(W,H)
-   t=p
-   if(coverSequence)coverSequence.progress(t)
-   else for(const [key,[a,b]] of Object.entries(beats))cues[key]=phase(t,a,b)
-   const {title,turn,zoom}=cues
-   const reveal=phase(title,.42,1)
-   jump.style.opacity=1-phase(t,0,.072)
-   jump.inert=t>.066
-   for(const label of coverLabels){
-     label.style.opacity=1-phase(t,.39,.504)
-     label.inert=t>.5
-   }
-   coverBand.style.visibility=title>.42&&turn<.5?'visible':'hidden'
-   coverBand.inert=title<.8||turn>.08
-   coverBand.style.clipPath='inset(0 '+((1-reveal)*50)+'%)'
-   coverBand.style.transform='translateY(-50%) perspective(1600px) rotateX('+(-180*turn)+'deg)'
-   const shade=phase(turn,.04,.6)
-   aperture.style.backgroundColor='rgb('+(246-230*shade)+','+(247-206*shade)+','+(249-172*shade)+')'
-   const normal=calm||t===1,scale=lerp(bandHeight/h,1,zoom)
-   sheet.style.visibility=normal||turn>=.5?'visible':'hidden'
-   sheet.style.pointerEvents=normal?'auto':'none'
-   sheet.style.transform=normal?'none':'translate3d(0,'+Math.min(0,h-r.bottom)+'px,0) scale('+scale+') perspective(3000px) rotateX('+(180*(1-turn))+'deg)'
-   sheet.style.clipPath=normal?'none':'inset(0 0 max(0px,100% - 100svh) 0 round '+(1-zoom)*w*.026+'px)'
-   aperture.style.visibility=normal&&!calm?'hidden':'visible'
-   if(raf&&(t>=.43||calm)){cancelAnimationFrame(raf);raf=0}
-   if(t<1&&!raf){last=performance.now();paint(last)}
+ function place(el,x,y,z,s,rx,ry,rz){
+   el.style.transform=shift(x,y,z)+' rotateX('+rx+'rad) rotateY('+ry+'rad) rotateZ('+rz+'rad) scale('+s+')'
  }
- aperture.addEventListener('pointermove',e=>{
-   if(e.pointerType!=='mouse'||calm)return
-   px=(e.clientX-w/2)*.037;py=(e.clientY-h/2)*.037
- })
- return render
-})()
 
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
-$('#introMotion').onclick=()=>$('#motion').click()
-jump.onclick=()=>{if(calm)$('#profile').scrollIntoView();else scrollTo({top:cover.offsetTop+.254*(cover.offsetHeight-aperture.clientHeight),behavior:'smooth'})}
+ // Draw the idle loop on one layer, using small, reusable copies of the original artwork.
+ const idle=document.createElement('canvas'),ctx=idle.getContext('2d',{alpha:false})
+ idle.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
+ idle.hidden=true;lens.after(idle)
+ let density=1
+ function flight(c,p){
+   const {i,a}=c,theta=a+.16*Math.sin(i*29+p*2)
+   const reach=(.565*Math.exp(1.09*p)-.34)*Math.min(h,w*.75)
+   const x=Math.sin(theta)*reach,y=Math.cos(theta)*reach*(narrow?Math.min(1.7,h/w):1)
+   const rx=.46*Math.sin(i*3+p*3),ry=.62*Math.cos(i*7-p*3),rz=.84*Math.sin(i*11+p*1.7)
+   const scale=c.flying*(.74+.55*p)
+   const opacity=phase(p,0,.11)*(1-phase(p,.92,1))
+   return {x,y,rx,ry,rz,scale,opacity}
+ }
+ function paintFlight(dt){
+   if(idle.hidden){
+     density=Math.min(devicePixelRatio,1.5,Math.sqrt(2750000/(w*h)))
+     idle.width=Math.ceil(w*density);idle.height=Math.ceil(h*density)
+     idle.hidden=false;visible(lens,false)
+   }
+   clock=(clock+dt/9.45)%1
+   ctx.setTransform(density,0,0,density,0,0);ctx.globalAlpha=1
+   ctx.fillStyle='#f6f7f9';ctx.fillRect(0,0,w,h)
+   for(const c of cards){
+     if(!c.im.naturalWidth)continue
+     if(!c.thumb){
+       const thumb=c.thumb=document.createElement('canvas')
+       thumb.width=Math.ceil(1.4*density*c.width*c.flying)
+       thumb.height=Math.round(thumb.width*c.aspect)
+       const g=thumb.getContext('2d')
+       if(g.roundRect){g.roundRect(0,0,thumb.width,thumb.height,thumb.width*.036);g.clip()}
+       g.imageSmoothingQuality='high'
+       g.drawImage(c.im,0,0,thumb.width,thumb.height)
+     }
+     const {x,y,rx,ry,rz,scale,opacity}=flight(c,(c.offset+clock)%1)
+     if(!opacity||Math.abs(x)>w/2+unit||Math.abs(y)>h/2+unit)continue
+     const sx=Math.cos(ry),sy=Math.cos(rx),shear=Math.sin(rx)*Math.sin(ry),co=Math.cos(rz),si=Math.sin(rz)
+     ctx.globalAlpha=opacity
+     ctx.setTransform(density*sx*co,density*(sy*si+shear*co),-density*sx*si,density*(sy*co-shear*si),density*(x+w/2),density*(y+h/2))
+     const cw=c.width*scale,ch=c.height*scale
+     ctx.drawImage(c.thumb,-cw/2,-ch/2,cw,ch)
+   }
+ }
+ function stopFlight(){if(!idle.hidden){idle.hidden=true;visible(lens,true)}}
+ function pose(t,dt){
+   if(t<=.08&&!idle.hidden&&!calm){paintFlight(dt);return}
+   const flat=t<=.08&&!calm&&ctx
+
+   const gather=smooth(t,.08,.94),split=smooth(t,1.21,1.98),spread=smooth(t,2.29,3.23)
+   const u=t-travel,fold=smooth(u,3.53,4.42),flip=smooth(u,4.58,5.1)
+   const zoom=smooth(u,5.04,6.56)
+   const pitch=.34+.035*Math.sin(t*1.85)
+   const offset=h*mix(.082,-.027,split)
+   const displacement=clamp((t-3.38)/Math.max(.001,travel))*travel*h
+   const reading=t>=3.23&&u<=3.53
+   const rotating=t>=.94&&t<=2.29
+   const form=phase(t,.02,.21)
+   const controlsOn=1-phase(t,.08,.29)
+   for(const el of controls){fade(el,controlsOn);inert(el,t>.245)}
+   fade(jump,1-form);inert(jump,t>.16)
+   inert(field,!reading)
+   typography(t)
+   if(flat){field.style.transform="none";gridMode=wheelMode=false;visible(sheet,false);layerEnd=false;fade(shade,0);paintFlight(dt);return}
+   stopFlight()
+   if(rotating)spin=(spin+dt*.25)%tau
+   const angle=spin+smooth(t,.91,2.36)*3.82
+   const bg=phase(u,3.63,4.35)
+   fade(shade,bg)
+   const showingBio=flip>=.5
+   if(showingBio!==layerEnd){layerEnd=showingBio;visible(sheet,showingBio);visible(lens,!showingBio)}
+   if(showingBio){
+     const start=w<h?.49:.34
+     const scale=start+(1-start)*zoom
+     sheet.style.transform='perspective(1900px) rotateY('+(180*(flip-1))+'deg) scale('+scale+')'
+     return
+   }
+   if(rotating){
+     // During the sustained rotation all 25 cards share just one moving transform.
+     field.style.transform=shift(0,offset)+' rotateX('+(-pitch)+'rad) rotateY('+angle+'rad)'
+     if(!wheelMode){
+       cards.forEach(c=>{c.el.style.opacity='1';c.el.style.transform='rotateY('+c.a+'rad) translateZ('+(radius*.702)+'px) rotateY(90deg) scale('+c.onWheel+')'})
+     }
+     wheelMode=true;gridMode=false;return
+   }
+   if(reading){
+     field.style.transform=shift(0,-displacement)
+     if(!gridMode)cards.forEach(c=>{c.el.style.opacity='1';c.el.style.transform=shift(c.x,c.y)})
+     gridMode=true;wheelMode=false;return
+   }
+   if(gridMode||wheelMode)field.style.transform='none'
+   gridMode=wheelMode=false
+   const d=radius*.702
+   for(const c of cards){
+     const {i,el,a,delay}=c
+     if(u>3.53){
+       const k=phase(fold,.135*delay,.84+.16*delay)
+       const order=c.face?0:1+(i*11%25)
+       const s=mix(1,c.stacked*(1-order*.003),k)
+       const z=-order*1.14*k
+       const x=mix(c.x,(i%5-2)*w*.002*k,k)+Math.sin(k*Math.PI)*c.x*.1
+       const y=mix(c.y-travel*h,c.face?0:order*h*.00086,k)
+       fade(el,c.face?1:1-phase(u,4.4,4.68))
+       place(el,c.face?c.x*(1-k):x,y,z,s,0,c.face?Math.PI*flip:0,c.face?0:Math.sin(i*12)*.067*k)
+       continue
+     }
+     const b=a+angle,depth=Math.cos(b)*d
+     const x1=Math.sin(b)*d,y1=depth*Math.sin(pitch)+offset,z1=depth*Math.cos(pitch)
+     if(t<.94){
+       const k=phase(gather,delay*.056,.93+delay*.07)
+       const {x,y,rx,ry,rz,scale,opacity}=flight(c,(c.offset+clock)%1)
+       fade(el,mix(opacity,1,k))
+       place(el,mix(x,x1,k),mix(y,y1,k),z1*k,mix(scale,c.onWheel,k),
+         mix(rx,-pitch,k),mix(ry,wrap(a+spin+Math.PI/2)+angle-spin,k),rz*(1-k))
+     }else{
+       const q=phase(spread,delay*.235,.755+delay*.245),arc=Math.sin(Math.PI*q)
+       const x=mix(x1,c.x,q)+arc*Math.sin(b)*radius*.42
+       const y=mix(y1,c.y,q)+arc*Math.sin(i*4)*radius*.28
+       fade(el,1)
+       place(el,x,y,z1*(1-q)+arc*radius*.18,mix(c.onWheel,1,q),-pitch*(1-q),
+         (wrap(a+spin+3.82+Math.PI/2)+angle-spin-3.82)*(1-q),arc*.22*Math.sin(i*22))
+     }
+   }
+ }
+ function frame(now){
+   raf=0
+   if(!playing||document.hidden)return
+   const dt=Math.max(0,Math.min(.064,(now-last)*.001))
+   last=now
+   // Frame-rate independent easing. Limit lag so a trackpad flick still reaches its destination.
+   const error=target-run
+   run=Math.abs(error)<.00018?target:target-Math.max(-.31,Math.min(.31,error))*Math.exp(-dt/.088)
+   pose(run,dt)
+   if(!calm&&(run!==target||run<=.08||run>=.94&&run<=2.29))raf=requestAnimationFrame(frame)
+ }
+ function update(){
+   const resized=needsSize||previousCalm!==calm||w!==aperture.clientWidth||h!==aperture.clientHeight
+   previousCalm=calm;if(resized)layout()
+   const y=Math.max(0,scrollY)
+   const active=calm?y<h-64:y<end-.75
+   if(motion.textContent!==$('#motion').textContent)motion.textContent=$('#motion').textContent
+   if(!active){
+     if(playing||resized){
+       stopFlight();playing=false;cancelAnimationFrame(raf);raf=0
+       document.body.classList.remove('inCover')
+       sheet.style.removeProperty('transform');sheet.style.removeProperty('visibility')
+       visible(lens,true);layerEnd=false
+     }
+     return false
+   }
+   target=calm?0:y/h
+   if(!playing||resized||calm||target>=6.77+travel||target===0&&run>1){
+     document.body.classList.add('inCover')
+     playing=true;run=target
+     layerEnd=!(run>=travel+4.84)
+     if(calm){sheet.style.removeProperty('transform');visible(sheet,true);visible(lens,true);layerEnd=false}
+     pose(run,0)
+   }
+   if(!raf&&!calm){last=performance.now();raf=requestAnimationFrame(frame)}
+   return !calm
+ }
+ jump.onclick=()=>calm?$('#profile').scrollIntoView():scrollTo({top:h*1.055,behavior:'smooth'})
+
+ addEventListener('resize',()=>{needsSize=true})
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+ motion.onclick=()=>{needsSize=true;$('#motion').click()}
+ return update
+})()
 function draw(){
- renderCover()
+ if(renderCover())return
  collections()
  exhibit()
  const s=calm?0:clamp((progress(story)-.09)/.82)*2
