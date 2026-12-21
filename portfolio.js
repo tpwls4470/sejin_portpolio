@@ -387,7 +387,7 @@ let totals={youtube:{views:2500000,followers:3770,date:'2026-12-19'},instagram:{
 const number=n=>n.toLocaleString('ko-KR'),views=n=>Number((n/10000).toFixed(1))+'만'
 function renderStats(){
  const {youtube:y,instagram:i,tiktok:t}=totals,rows=all('.stat')
- $('#headlineViews').textContent=$('#combined').textContent=views(y.views+i.views)
+ $('#combined').textContent=views(y.views+i.views)
  ;[y,i,t].forEach((v,k)=>{
  rows[k].querySelector('b').textContent=k===2?'좋아요 '+number(v.likes)+'개':views(v.views)+' 조회'
  rows[k].querySelector('span').textContent=(k?'팔로워 ':'구독자 약 ')+number(v.followers)+'명'
@@ -445,41 +445,6 @@ function motionDesign(){
  gsap.from(scene.querySelectorAll('.choice button'),{x:-28,opacity:0,stagger:.07,duration:.55,scrollTrigger:{trigger:scene,start:'top 88%',once:true}})
  gsap.from(scene.querySelector('.single'),{clipPath:'inset(0 0 92% 0)',duration:.92,ease:'power3.out',scrollTrigger:{trigger:scene.querySelector('.single'),start:'top 92%',once:true}})
  }
- document.body.classList.add('filmReady')
- const deck=all('.flipGallery a'), scene=$('.showStage'),caption=$('.introTitle'),outro=$('.turn')
- const opening=$('.opening')
- function project(){
- const t=progress(opening),small=innerWidth<761,w=innerWidth,pass=phase(t,0,.66),fly=phase(t,.32,.84)
- const travel=small?2.7:1.76
- scene.style.setProperty('--night',phase(t,.19,.69))
- scene.style.setProperty('--step',100*t+'%')
- caption.style.transform='translateY('+(-130*phase(t,.03,.4))+'%)'
- caption.style.opacity=1-phase(t,.04,.31)
- $('.introNext').style.color=t>.41?'#bdebe9':'#173752'
- const reveal=phase(t,.64,.91)
- outro.style.transform='scale('+(.45+.55*reveal)+') translateY('+(30-30*reveal)+'%)'
- outro.style.opacity=reveal
- deck.forEach((el,k)=>{
- let d=k-4+1*(1-pass)-travel*pass,abs=Math.abs(d)
- let exit=phase(fly,Math.min(.42,abs*.08),1)
- let x=d*(small?.49:.22)*(1+exit*.95),z=-abs*(small?.34:.146)+(small?1.35:.86)*exit
- let y=-pass*innerHeight*.095+Math.min(3,abs)*innerHeight*.017+Math.sin(k*2+t*5)*innerHeight*.016
- let ry=-Math.tanh(d*.77)*49+Math.sign(d)*exit*94,rz=Math.tanh(d)*5*(1-exit)+(k%2?1:-1)*exit*32
- y+=exit*(k%2?1:-1)*innerHeight*.48
- el.querySelector('span').style.opacity=1-phase(abs,.65,1.28)
- el.style.transform='translate(-50%,-50%) translate3d('+x*w+'px,'+y+'px,'+z*w+'px) rotateY('+ry+'deg) rotateZ('+rz+'deg)'
- el.style.opacity=1-phase(exit,.44,.96)
- el.inert=exit>.65
- })
- }
- project()
- gsap.from('.introTitle',{y:36,autoAlpha:0,duration:.88,ease:'power3.out',clearProps:'opacity,visibility,transform',onComplete:project})
- gsap.from('.flipGallery img',{clipPath:'inset(100% 0 0 0)',stagger:{each:.075,from:'center'},duration:.86,ease:'power3.inOut'})
- const scrollIntro=()=>{if(opening.getBoundingClientRect().bottom>=0)project()}
- addEventListener('scroll',scrollIntro,{passive:true})
- addEventListener('resize',scrollIntro)
- ScrollTrigger.create({trigger:opening,start:'top top',end:'bottom bottom',onUpdate:project,onRefresh:project})
- return ()=>{removeEventListener('scroll',scrollIntro);removeEventListener('resize',scrollIntro);document.body.classList.remove('filmReady');deck.forEach(el=>{el.style.removeProperty('transform');el.style.removeProperty('opacity');el.inert=false});[caption,outro,scene,$('.introNext')].forEach(el=>el.removeAttribute('style'))}
 
  })
  ScrollTrigger.refresh()
@@ -523,7 +488,101 @@ function exhibit(){
 
 const photos=all('.photo'),chapters=all('article'),frames=all('.frames img'),links=all('nav a'),story=$('.story'),work=$('.work')
 const clamp=x=>Math.max(0,Math.min(1,x)),progress=el=>clamp(-el.getBoundingClientRect().top/Math.max(1,el.offsetHeight-el.firstElementChild.offsetHeight))
+
+// The same 25 images travel from the vanishing point to the contact sheet.
+const cover=$('.prologue'),aperture=$('.aperture'),sheet=$('.profileSheet'),field=$('.field')
+const flyers=all('.field img'),wings=all('.wing'),tools=$('.coverTools'),jump=$('.unseal')
+const coverText=all('.coverType'),coverLabels=all('.folioLabel,.coverCaption,.coverTools,.unseal')
+let coverFrame=0,flightClock=0,lastTick=0,coverT=0,ww=0,hh=0,cw=0,ch=0,driftX=0,driftY=0
+const beats={open:[0,.225],lift:[0,.2],dim:[.325,.515],row:[.55,.705],glide:[.62,.84],flip:[.695,.795],zoom:[.795,.985]}
+const cues=Object.fromEntries(Object.keys(beats).map(key=>[key,0]))
+const coverSequence=window.gsap?.timeline({paused:true})
+if(coverSequence){
+ for(const [key,[from,to]] of Object.entries(beats))coverSequence.to(cues,{[key]:1,duration:to-from,ease:key==='zoom'?'power2.inOut':'sine.inOut'},from)
+ coverSequence.to({},{duration:.015},.985)
+}
+function flight(now){
+ coverFrame=0
+ if(!calm&&coverT<.52&&!document.hidden){
+   flightClock+=Math.max(0,Math.min(55,now-lastTick))*(1-phase(coverT,.29,.49))
+   lastTick=now
+   coverFrame=requestAnimationFrame(flight)
+ }
+ const t=coverT,zoom=cues.zoom,flip=cues.flip
+ const mobile=ww<hh,scale=mobile?.34:.215
+ const gap=Math.max(6,ww*.012),mag=1+zoom*(1/scale-1)
+ flyers.forEach((el,i)=>{
+   const row=Math.floor(i/5)-2,col=i%5-2,mid=i===12
+   const z=calm?(i+.7)/25:((i*11%25+.5)/25+flightClock/7200+t*.8)%1
+   const a=(i*2.4+.4)+.24*Math.sin(z*4+i)+t*1.2
+   const k=phase(t,.295+(i%4)*.017,.475+(i%4)*.014)
+   const dist=(.022+.87*z*z)*(1-k)
+   const f=phase(cues.row,Math.abs(row)*.016,1)
+   const dx=Math.cos(a)*dist*ww+driftX*z*(1-k),dy=Math.sin(a)*dist*hh+driftY*z*(1-k)
+   const glide=row?(row%2?1:-1)*(cues.glide-.48)*1.38:0
+   const x=dx+(col+glide)*(cw+gap)*f*mag+(i%5-2)*k*(1-f)*cw*.023
+   const y=dy+(row*(ch+gap)+Math.sign(row)*.5*(hh*scale-ch)*flip)*f*mag+row*k*(1-f)*ch*.026
+   const tilt=(Math.sin(i*93)*34+(z-.5)*34)*(1-k)+Math.sin(i*4)*6*k*(1-f)
+   const size=(.11+1.73*z*z)*(1-k)+k*(.74+.26*f)
+   const ry=(Math.sin(i*.91+z*2)*56)*(1-k)+(mid?-180*flip:0)
+   const rx=23*Math.cos(i*2.45+z*2)*(1-k)
+   const alpha=phase(z,0,.13)*(1-phase(z,.91,1))
+   el.style.filter=z>.79&&k<.96?'blur('+((z-.79)*17*(1-k))+'px)':'none'
+   el.style.opacity=(mid&&flip>=.5)?0:alpha*(1-k)+k
+   el.style.zIndex=k<.45?Math.round(z*30):mid?31:25-Math.abs(12-i)
+   el.style.transform='translate3d(calc(-50% + '+x+'px),calc(-50% + '+y+'px),0) perspective(820px) rotateZ('+tilt+'deg) rotateY('+ry+'deg) rotateX('+rx+'deg) scale('+(size*mag)+')'
+ })
+}
+function startFlight(){
+ if(coverFrame)cancelAnimationFrame(coverFrame)
+ lastTick=performance.now()
+ flight(lastTick)
+}
+function renderCover(){
+ const r=cover.getBoundingClientRect(),H=aperture.clientHeight,W=aperture.clientWidth
+ const t=calm?0:clamp(-r.top/Math.max(1,r.height-H))
+ const active=calm?r.bottom>64:t<.99
+ document.body.classList.toggle('inCover',active)
+ if($('#introMotion').textContent!==$('#motion').textContent)$('#introMotion').textContent=$('#motion').textContent
+ if(coverT===1&&t===1&&ww===W&&hh===H)return
+ coverT=t
+ if(coverSequence)coverSequence.progress(t)
+ else for(const [key,[a,b]] of Object.entries(beats))cues[key]=phase(t,a,b)
+ const {open,lift,dim,flip,zoom}=cues
+ const mobile=W<H,ratio=mobile?.34:.215
+ if(ww!==W||hh!==H){
+   ww=W;hh=H;cw=W*ratio;ch=mobile?H*.298:Math.max(H*.26,cw*.696)
+   for(const el of flyers){
+     el.style.width=cw+'px';el.style.height=ch+'px';el.style.borderRadius=cw*.047+'px'
+   }
+ }
+ wings.forEach((wing,i)=>wing.style.transform='translate3d('+open*(i?47:-57)+'%,0,0)')
+ coverText.forEach((el,i)=>el.style.transform='translate3d('+(i===1?57*open:i===2?-47*open:0)*W/100+'px,'+(-lift*H*.66)+'px,0)')
+ coverLabels.forEach((el,i)=>{
+   el.style.transform='translate3d('+open*(i%2?47:-57)*W/100+'px,0,0)'
+   el.style.opacity=1-phase(t,0,.12)
+   el.inert=t>.12
+ })
+ field.style.backgroundColor='rgb('+(241-228*dim)+','+(246-219*dim)+','+(251-205*dim)+')'
+ const normal=calm||t===1
+ sheet.style.visibility=normal||flip>=.5?'visible':'hidden'
+ sheet.style.pointerEvents=normal?'auto':'none'
+ sheet.style.transform=normal?'none':'translate3d(0,'+Math.min(0,H-r.bottom)+'px,0) scale('+(ratio+(1-ratio)*zoom)+') perspective(2600px) rotateY('+(180*(1-flip))+'deg)'
+ sheet.style.clipPath=normal?'none':'inset(0 0 max(0px, 100% - 100svh) 0 round '+(1-zoom)*ww*.047+'px)'
+ aperture.style.visibility=normal&&!calm?'hidden':'visible'
+ if(t===1){cancelAnimationFrame(coverFrame);coverFrame=0}
+ else if(t>=.515||!coverFrame||calm)startFlight()
+}
+aperture.addEventListener('pointermove',e=>{
+ if(e.pointerType!=='mouse'||calm)return
+ driftX=(e.clientX-ww/2)*.055;driftY=(e.clientY-hh/2)*.055
+})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+$('#introMotion').onclick=()=>$('#motion').click()
+jump.onclick=()=>{if(calm)$('#profile').scrollIntoView();else scrollTo({top:cover.offsetTop+.255*(cover.offsetHeight-aperture.clientHeight),behavior:'smooth'})}
+
 function draw(){
+ renderCover()
  collections()
  exhibit()
  const s=calm?0:clamp((progress(story)-.09)/.82)*2
@@ -536,7 +595,7 @@ function draw(){
 let scheduled=false
 function refresh(){if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;draw()})}}
 function mode(){document.body.classList.toggle('calm',calm);document.documentElement.style.scrollBehavior=calm?'auto':'smooth';$('#motion').textContent=calm?'모션 켜기':'모션 끄기';draw();motionDesign()}
-$('#motion').onclick=()=>{let el=all('main section').find(x=>x.getBoundingClientRect().bottom>100);calm=!calm;mode();if(el)el.scrollIntoView({behavior:'instant'})}
+$('#motion').onclick=()=>{let el=all('main section').find(x=>x===cover?document.body.classList.contains('inCover'):x.getBoundingClientRect().bottom>100);calm=!calm;mode();if(el)(el===sheet?$('#profile'):el).scrollIntoView({behavior:'instant'})}
 mode();addEventListener('scroll',refresh,{passive:true});addEventListener('resize',refresh);addEventListener('pageshow',refresh)
 for(let i of [0,1,2])fetch('covers'+i+'.json').then(r=>r.json()).then(data=>{Object.assign(covers,data);hydrate()}).catch(async()=>{Object.assign(covers,await(full??=resources()));hydrate()})
 

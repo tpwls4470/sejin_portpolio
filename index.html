@@ -74,7 +74,7 @@ body .stat b{font-size:clamp(24px,2.8vw,44px);letter-spacing:-.02em}.stat span{f
 body footer strong{font-size:clamp(28px,5vw,78px);font-style:normal}
 body .stage .mark{font-size:calc(var(--edge)*.158);line-height:.96;font-weight:950;letter-spacing:-.045em}.stage .mark b{letter-spacing:-.035em;line-height:.95}
 body .popCaption{letter-spacing:-.025em}
-#profile{background:#142e4d;color:white;padding:clamp(82px,10vw,170px) 0}
+.profileSheet{background:#142e4d;color:white;padding:clamp(82px,10vw,170px) 0}
 .profileGrid{display:grid;grid-template-columns:43% 48%;gap:9%;align-items:start}
 .bio{position:sticky;top:19vh}.bio h2{font-size:clamp(32px,3.3vw,62px);line-height:1.3;margin-bottom:30px}.bio p,.bioWork p{color:#dae6f4;max-width:35em}.profileGrid small{color:#93e0dc;letter-spacing:.04em}
 .githubMe{display:inline-block;margin-top:32px;border-bottom:1px solid #b0e7ef;padding-bottom:4px;font-size:17px}
@@ -123,7 +123,7 @@ body .stage .mark{font-size:calc(var(--edge)*.15)}.stage .popCaption{font-size:1
 body .logo i,body .foot span,body .sub b,body .sub em,body .stage .mark,body .total span,body .post.card i{font-style:normal}.post.card i{letter-spacing:0}body .bioWork h3{line-height:1.3}.caseMenu{top:63px}.stage .handset{z-index:1}#popfilm .skip{z-index:6}.popCaption{pointer-events:none}body .stage .mark b{line-height:1}
 @media(max-width:760px){.caseMenu{top:53px}}
 
-#profile{background:#0c1626;padding:clamp(94px,8vw,155px) 0}
+.profileSheet{background:#0c1626;padding:clamp(94px,8vw,155px) 0}
 .resume,.cvGrid,.newsDesk{display:grid;align-items:start}
 .resume{grid-template-columns:32% 60%;gap:8%;min-height:65svh}
 .portrait{width:min(72%,300px);aspect-ratio:3/4;background:#18283d;border:1px solid #46566c;position:relative}
@@ -309,11 +309,11 @@ body #results{padding:clamp(92px,9vw,170px) 0;background:#122a49;color:#f6fcff}
 #results .stat{padding:18px 0}
 }
 
-#profile{background:linear-gradient(115deg,#fff,#f0f6fc);color:#172f51}
-#profile .portrait{background:#e8f1f8;border-color:#d4e3ef}
-#profile p{color:#3f5875}
-#profile small,#profile h4{color:#176671}
-#profile .cvGrid>div{border-color:#bccedb}
+.profileSheet{background:linear-gradient(115deg,#fff,#f0f6fc);color:#172f51}
+.profileSheet .portrait{background:#e8f1f8;border-color:#d4e3ef}
+.profileSheet p{color:#3f5875}
+.profileSheet small,.profileSheet h4{color:#176671}
+.profileSheet .cvGrid>div{border-color:#bccedb}
 .catalog{overflow:clip;padding:6vw 0 7vw;background:linear-gradient(#f1f6fc,#d6e6f5);position:relative}
 .catalog .wrap{display:flex;align-items:center;justify-content:space-between}
 .catalog h2{font-size:clamp(32px,4vw,76px);letter-spacing:-.045em}
@@ -457,13 +457,134 @@ body .introTitle h1{font:850 min(10.2vw,15svh)/1 var(--title);letter-spacing:-.0
 #about .playcase:has(video) .pausePlay{position:static;display:inline-flex;align-items:center}
 body.calm #about .playcase:has(video) .pausePlay{display:none}
 @media(max-width:900px){#about .playcase:has(video){justify-content:center;align-items:center;padding:3vh 0;gap:3vh}#about .playcase:has(video) .gameIntro{display:flex;gap:18px}#about .playcase:has(video) .gameIntro h3{margin-top:6px}}
+
+/* A cut through the cover opens onto the work. */
+.prologue{height:565svh;position:relative;--deep:#10294d;--aqua:#86e2df;color:var(--deep)}
+.aperture{height:100svh;position:sticky;top:0;overflow:hidden;isolation:isolate;background:#f1f5fa}
+.field,.cutout,.wing,.folds{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.field{background:radial-gradient(ellipse at center,#ffffff12,transparent 70%)}
+.field img{position:absolute;top:50%;left:50%;object-fit:cover;object-position:center;max-width:none;box-shadow:0 5px 15px #091d3821,0 1px 2px #0a18372b;backface-visibility:hidden}
+.field img:not([src]){visibility:hidden}
+.inkWing{background:var(--deep);color:var(--aqua);clip-path:polygon(0 0,45% 0,37.5% 34%,54.4% 100%,0 100%)}
+.seaWing{background:var(--aqua);clip-path:polygon(69% 0,61.5% 34%,78.4% 100%,100% 100%,100% 0)}
+.folds{stroke:#103c5e30;stroke-width:.8;fill:none}
+.coverType{position:absolute;width:91%;height:49%;top:11.5%;left:4.1%;overflow:visible;fill:currentColor;font-family:var(--title);font-weight:950;font-size:208px;letter-spacing:-.058em}
+.cutout .coverType{color:var(--deep);stroke:#f3f7fd;stroke-width:3;paint-order:stroke fill}
+.folioLabel,.coverTools,.coverCaption,.unseal{position:absolute}
+.folioLabel,.coverTools{top:4%;display:flex;align-items:center;min-height:36px;gap:12px}
+.folioLabel{left:4.7%;color:var(--aqua);fill:currentColor}
+body .folioLabel h1{font:850 clamp(17px,1.5vw,28px)/1 var(--title)!important;letter-spacing:-.04em}
+.coverTools{right:4.7%;gap:2.1vw;font:700 clamp(14px,1.12vw,20px)/1.35 var(--copy)}
+.coverTools a,.coverTools button{padding:10px 0}
+.coverTools a:hover,.coverTools button:hover{text-decoration:underline;text-underline-offset:5px}
+.coverCaption{left:5%;bottom:7.5%;color:var(--aqua)}
+.coverCaption b{font:750 min(3vw,5svh)/1.18 var(--title);letter-spacing:-.045em}
+.coverCaption div,.unseal span{font:750 clamp(12px,1vw,18px)/1.2 var(--title);letter-spacing:.06em}
+.coverCaption div{margin-top:3.2svh}
+.unseal{bottom:7.5%;right:6%;width:min(11vw,19svh);display:grid;gap:1.8svh;justify-items:center}
+.unseal svg{width:100%;transition:transform .4s ease}
+.unseal:hover svg{transform:rotate(45deg) scale(.93)}
+.inCover header:not(:focus-within){visibility:hidden;transform:translateY(-110%)}
+#profile{position:relative;margin-top:-100svh;scroll-margin-top:-64px;pointer-events:none}
+.profileSheet{min-height:100svh;transform-origin:50% 50svh;pointer-events:auto}
+body .profileSheet{padding:clamp(82px,10svh,135px) 0 48px}
+.calm .prologue{height:100svh}
+.calm #profile{margin-top:0}
+@media(min-width:901px){
+.profileSheet .cvGrid{gap:4svh 4vw}
+.profileSheet .portrait{width:min(72%,300px,35svh)}
+.profileSheet .cvGrid h3{margin-bottom:2.4svh}
+.profileSheet .cvGrid h4{margin:1.6svh 0}
+.profileSheet .cvGrid p{margin:4px 0 1.6svh}
+.profileSheet .blank{min-height:14px}
+}
+@media(max-aspect-ratio:1/1){
+.coverType{height:34%;top:17%}
+.coverCaption{bottom:8%;left:5%}
+.coverCaption b{font-size:4.8vw}
+.unseal{width:15vw}
+.folioLabel,.coverTools{top:3%;gap:7px}
+.coverTools{gap:14px}
+.folioLabel svg{width:24px}
+.coverCaption div,.unseal span{font-size:10px;letter-spacing:0}
+.inkWing{clip-path:polygon(0 0,44% 0,27% 34%,51% 100%,0 100%)}
+.seaWing{clip-path:polygon(78% 0,61% 34%,85% 100%,100% 100%,100% 0)}
+.folds{transform:scaleX(1.45);transform-origin:60% 50%}
+.unseal{right:4%;bottom:18%}
+.coverTools{color:var(--deep);background:#86e2df;padding:0 10px;border-radius:4px;right:3%;font-size:13px}
+}
+@media(max-width:560px){
+.coverType{height:29%;top:17%}
+.coverCaption div{max-width:40vw;line-height:1.5;word-spacing:-.2em}
+.unseal{width:14vw}
+body .folioLabel h1{font-size:14px!important}
+}
+@media(max-height:470px) and (orientation:landscape){
+.folioLabel,.coverTools{top:1%}.coverType{top:14%;height:46%}.unseal{width:14svh}
+}
+
+.field{isolation:isolate}
+.profileSheet{padding-bottom:36px}
+@media(min-width:901px) and (max-height:820px){
+ body .profileSheet{padding:80px 0 22px}
+ .profileSheet .cvGrid{gap:3svh 4vw}
+ .profileSheet .cvGrid>div{padding-top:14px}
+ .profileSheet .cvGrid h3{margin-bottom:14px}
+ .profileSheet .cvGrid p{margin-bottom:8px}
+}
+
+@media(max-width:900px){
+ body .profileSheet{padding:76px 0 24px}
+ .profileSheet .resume{display:block;width:89%}
+ .profileSheet .identity{display:grid;grid-template-columns:29% 1fr;align-items:center;gap:8px 5%;margin-bottom:28px}
+ .profileSheet .portrait{width:100%;grid-row:1/3;align-self:start}
+ .profileSheet .identity h2{margin:0;font-size:clamp(26px,5vw,34px)}
+ .profileSheet .identity small{display:inline;font-size:14px;margin-left:4px}
+ .profileSheet .identity p{font-size:15px;line-height:1.55;margin:0}
+ .profileSheet .cvGrid{grid-template-columns:1fr 1fr;gap:22px 5%}
+ .profileSheet .cvGrid>div{padding-top:12px;min-height:0}
+ .profileSheet .cvGrid h3{font-size:clamp(19px,4.8vw,25px);margin-bottom:14px}
+ .profileSheet .cvGrid h3 small{display:block;font-size:13px;margin:4px 0 0}
+ .profileSheet .cvGrid p{font-size:14px;line-height:1.5;margin:4px 0 12px}
+ .profileSheet .cvGrid strong{font-size:15px}
+ .profileSheet .cvGrid h4{margin:10px 0}
+ .profileSheet .blank{min-height:6px}
+}
+@media(max-width:480px){
+ .profileSheet .identity p{grid-column:1/-1;margin-top:8px}
+ .profileSheet .identity h2{grid-row:1/3}
+ .profileSheet .identity small{display:block;margin:8px 0 0}
+}
+@media(max-width:360px){
+ .coverTools{gap:8px;font-size:12px;padding:0 6px}
+ .folioLabel svg{width:18px}
+}
+
+@media(max-width:480px){
+ .profileSheet .cvGrid p{text-wrap:balance}
+ .profileSheet .cvGrid>div{line-height:1.36}
+ .profileSheet .cvGrid{gap:15px 4%}
+}
 </style></head>
-<body id="top"><header><a class="logo" href="#top">SEJIN <i>Park</i></a><button id="navBtn" aria-expanded="false" aria-controls="mainNav">메뉴</button><nav id="mainNav"><a href="#results">성과</a><a href="#story">기획</a><a href="#profile">소개</a><a href="#about">작품</a><a href="#work">랜딩</a><a href="#details">상세페이지</a><a href="#banners">배너</a><a href="#news">카드뉴스</a></nav><button id="motion">모션 끄기</button></header>
-<main><section class="opening" aria-label="작품에서 콘텐츠 기획으로"><div class="showStage">
-<div class="introTitle"><small>UI/UX DESIGN　·　WEB　·　CONTENT</small><h1>Selected Works<span>.</span></h1></div>
-<div class="flipGallery"><a href="#banners" aria-label="팀홀튼" style="--i:-4;--d:4"><img data-k="b7" alt=""><span>01　팀홀튼 ↗</span></a><a href="#details" aria-label="스탠리" style="--i:-3;--d:3"><img src="art/p5.webp" alt=""><span>02　스탠리 ↗</span></a><a href="#banners" aria-label="아디다스" style="--i:-2;--d:2"><img data-k="b10" alt=""><span>03　아디다스 ↗</span></a><a href="#work" aria-label="다이슨" style="--i:-1;--d:1"><img src="art/dyson.webp" alt=""><span>04　다이슨 ↗</span></a><a href="#work" aria-label="파이브가이즈" style="--i:0;--d:0"><img data-k="five" alt=""><span>05　파이브가이즈 ↗</span></a><a href="#banners" aria-label="코카콜라" style="--i:1;--d:1"><img data-k="b1" alt=""><span>06　코카콜라 ↗</span></a><a href="#details" aria-label="로지텍" style="--i:2;--d:2"><img src="art/p3.webp" alt=""><span>07　로지텍 ↗</span></a><a href="#banners" aria-label="한정선" style="--i:3;--d:3"><img data-k="b5" alt=""><span>08　한정선 ↗</span></a><a href="#news" aria-label="안국 데이트" style="--i:4;--d:4"><img src="folio/news22.webp" alt=""><span>09　안국 데이트 ↗</span></a></div>
-<div class="turn"><small>천방지축 이슬이　/　콘텐츠 기획</small><strong><b id="headlineViews">365만</b> 회</strong><p>매일 한 편씩, 시청자의 반응이 다음 영상의 기획이 됐습니다.</p></div>
-<a class="introNext" href="#results">콘텐츠 성과 보기　↓</a><div class="gauge"></div></div></section>
+<body id="top"><header><a class="logo" href="#top">SEJIN <i>Park</i></a><button id="navBtn" aria-expanded="false" aria-controls="mainNav">메뉴</button><nav id="mainNav"><a href="#profile">소개</a><a href="#results">성과</a><a href="#story">기획</a><a href="#about">작품</a><a href="#work">랜딩</a><a href="#details">상세페이지</a><a href="#banners">배너</a><a href="#news">카드뉴스</a></nav><button id="motion">모션 끄기</button></header>
+<main><section class="prologue" aria-label="박세진 디자인 포트폴리오">
+<div class="aperture">
+<div class="field" aria-hidden="true"><img alt="" draggable="false" src="folio/news28.webp"><img alt="" draggable="false" data-k="b4"><img alt="" draggable="false" src="art/p0.webp"><img alt="" draggable="false" data-k="b3"><img alt="" draggable="false" src="art/p1.webp"><img alt="" draggable="false" data-k="b7"><img alt="" draggable="false" src="art/p3.webp"><img alt="" draggable="false" data-k="b5"><img alt="" draggable="false" src="art/p4.webp"><img alt="" draggable="false" src="folio/news16.webp"><img alt="" draggable="false" src="art/p5.webp"><img alt="" draggable="false" data-k="b10"><img alt="" draggable="false" data-k="five"><img alt="" draggable="false" data-k="b1"><img alt="" draggable="false" src="art/p6.webp"><img alt="" draggable="false" src="folio/news12.webp"><img alt="" draggable="false" src="art/dyson.webp"><img alt="" draggable="false" data-k="b8"><img alt="" draggable="false" src="folio/news22.webp"><img alt="" draggable="false" data-k="b0"><img alt="" draggable="false" data-k="b9"><img alt="" draggable="false" src="art/p2.webp"><img alt="" draggable="false" src="folio/news26.webp"><img alt="" draggable="false" src="folio/news34.webp"><img alt="" draggable="false" src="folio/news30.webp"></div>
+<div class="cutout" aria-hidden="true"><svg viewBox="0 0 1000 340" preserveAspectRatio="none" class="coverType" aria-hidden="true"><text x="0" y="155" textLength="666" lengthAdjust="spacingAndGlyphs">DESIGN</text><text x="0" y="324" textLength="1000" lengthAdjust="spacingAndGlyphs">PORTFOLIO</text></svg></div>
+<div class="wing inkWing" aria-hidden="true"><svg viewBox="0 0 1000 340" preserveAspectRatio="none" class="coverType" aria-hidden="true"><text x="0" y="155" textLength="666" lengthAdjust="spacingAndGlyphs">DESIGN</text><text x="0" y="324" textLength="1000" lengthAdjust="spacingAndGlyphs">PORTFOLIO</text></svg></div>
+<div class="wing seaWing" aria-hidden="true">
+<svg class="folds" viewBox="0 0 1000 1000" preserveAspectRatio="none"><path d="M465 -4 l-75 348 169 664" /><path d="M492 -4 l-75 348 169 664" /><path d="M519 -4 l-75 348 169 664" /><path d="M546 -4 l-75 348 169 664" /><path d="M573 -4 l-75 348 169 664" /><path d="M600 -4 l-75 348 169 664" /><path d="M627 -4 l-75 348 169 664" /><path d="M654 -4 l-75 348 169 664" /><path d="M681 -4 l-75 348 169 664" /><path d="M708 -4 l-75 348 169 664" /><path d="M735 -4 l-75 348 169 664" /><path d="M762 -4 l-75 348 169 664" /><path d="M789 -4 l-75 348 169 664" /><path d="M816 -4 l-75 348 169 664" /><path d="M843 -4 l-75 348 169 664" /><path d="M870 -4 l-75 348 169 664" /><path d="M897 -4 l-75 348 169 664" /><path d="M924 -4 l-75 348 169 664" /><path d="M951 -4 l-75 348 169 664" /><path d="M978 -4 l-75 348 169 664" /><path d="M1005 -4 l-75 348 169 664" /><path d="M1032 -4 l-75 348 169 664" /><path d="M1059 -4 l-75 348 169 664" /><path d="M1086 -4 l-75 348 169 664" /><path d="M1113 -4 l-75 348 169 664" /><path d="M1140 -4 l-75 348 169 664" /><path d="M1167 -4 l-75 348 169 664" /><path d="M1194 -4 l-75 348 169 664" /></svg><svg viewBox="0 0 1000 340" preserveAspectRatio="none" class="coverType" aria-hidden="true"><text x="0" y="155" textLength="666" lengthAdjust="spacingAndGlyphs">DESIGN</text><text x="0" y="324" textLength="1000" lengthAdjust="spacingAndGlyphs">PORTFOLIO</text></svg>
+</div>
+<div class="folioLabel"><svg width="34" height="34" viewBox="-20 -20 40 40" aria-hidden="true"><rect transform="rotate(0)" x="-3" y="-19" width="6" height="38"/><rect transform="rotate(45)" x="-3" y="-19" width="6" height="38"/><rect transform="rotate(90)" x="-3" y="-19" width="6" height="38"/><rect transform="rotate(135)" x="-3" y="-19" width="6" height="38"/></svg><h1>SEJIN PARK</h1></div>
+<div class="coverTools"><button id="introMotion">모션 끄기</button><a href="#profile">소개 바로가기 ↗</a></div>
+<div class="coverCaption"><b>시선을 끌고,<br>반응을 읽습니다.</b><div>UI/UX　·　WEB　·　CONTENT</div></div>
+<button class="unseal" aria-label="작품 펼쳐 보기"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 14L85 85M18 85H85V18" fill="none" stroke="currentColor" stroke-width="14"/></svg><span>SCROLL</span></button>
+</div></section><div id="profile"><section class="profileSheet"><div class="wrap resume"><div class="identity"><div class="portrait"></div><h2>박세진 <small>Sejin Park</small></h2><p>매일 한 편씩 영상을 올리고, 사람들이 어떤 장면에 반응하는지 살폈습니다. 웹과 앱을 설계할 때도 처음 온 사람이 무엇을 보고 어디를 누를지부터 생각합니다.</p></div><div class="cvGrid">
+<div><h3>About <small>기본 정보</small></h3><strong>박세진　Sejin Park</strong><p>웹 디자이너 · UI/UX 디자이너<br>서비스 기획자 · 웹 퍼블리셔</p><h4>Contact</h4><div class="blank"></div></div>
+<div><h3>Education <small>학력 · 교육</small></h3><div class="blank"></div></div>
+<div><h3>Certificate <small>자격증</small></h3><div class="blank"></div></div>
+<div><h3>Skills <small>기술과 도구</small></h3><strong>Design</strong><p>정보 구조 · 화면 설계 · 반응형 웹</p><strong>Frontend</strong><p>HTML · CSS · JavaScript</p><strong>Tools</strong><p>Git · GitHub</p></div>
+</div></div></section></div>
 <section id="results" class="metrics"><div class="wrap"><small>천방지축 이슬이　/　채널 운영 기록</small><div class="bar"><h2>하루 한 편의 실험</h2></div><div class="total"><b id="combined">365만</b><span>회</span></div><p>유튜브와 인스타그램 누적 조회수</p>
 <div class="stat"><strong><a target="_blank" rel="noopener" href="https://www.youtube.com/@천방지축이슬이">YouTube ↗</a></strong><b>250만 조회</b><span>구독자 약 3,770명</span><u style="--w:100%"></u></div><div class="stat"><strong><a target="_blank" rel="noopener" href="https://www.instagram.com/eeseul_ll/">Instagram ↗</a></strong><b>115만 조회</b><span>팔로워 1,000명</span><u style="--w:46%"></u></div><div class="stat"><strong>TikTok</strong><b>좋아요 5,555개</b><span>팔로워 600명</span></div><p class="note">2026년 12월 19일 기준 · 조회수 막대는 유튜브와 인스타그램만 비교합니다. 틱톡은 좋아요와 팔로워 수를 표시했습니다.</p><button class="reelBtn" onclick="openArt('reel','천방지축 이슬이 · 과자 편')">▶　과자 편 재생</button></div></section>
 <section id="story" class="story"><div class="pin"><div class="wrap scene"><div class="frames"><img src="art/iseul-4.webp" alt="거울 앞 이슬이"><img src="art/iseul-0.webp" alt="과자를 든 이슬이"><img src="art/iseul-3.webp" alt="꼬마 탐정 이슬이"><span class="caption">천방지축 이슬이 · 시리즈 스틸</span></div><div class="words">
@@ -471,12 +592,7 @@ body.calm #about .playcase:has(video) .pausePlay{display:none}
 <article><small>02 / 대표 에피소드 · 치킨 편</small><h2>“아빠, 눈 감아봐.”<br>조회수 22만 회</h2><p>아빠를 재우려는 이슬이. 마지막에 치킨을 몰래 먹는 장면으로 첫 대사의 의미를 뒤집었습니다.</p><a class="cta" target="_blank" rel="noopener" href="https://www.youtube.com/shorts/8mgIGZVVTJM">치킨 편 보기 ↗</a></article>
 <article><small>03 / 반응 분석과 다음 기획</small><h2>어디에서 웃을지,<br>언제 보여줄지.</h2><p>플랫폼별 반응을 비교해 다음 소재를 골랐습니다. 첫 3초에 상황을 보여주고, 대사 직전 표정으로 궁금증을 남겼습니다.</p><a class="cta" target="_blank" rel="noopener" href="https://www.youtube.com/@천방지축이슬이/shorts">쇼츠 모아보기 ↗</a></article>
 </div></div></div></section>
-<section id="profile"><div class="wrap resume"><div class="identity"><div class="portrait"></div><h2>박세진 <small>Sejin Park</small></h2><p>매일 한 편씩 영상을 올리고, 사람들이 어떤 장면에 반응하는지 살폈습니다. 웹과 앱을 설계할 때도 처음 온 사람이 무엇을 보고 어디를 누를지부터 생각합니다.</p></div><div class="cvGrid">
-<div><h3>About <small>기본 정보</small></h3><strong>박세진　Sejin Park</strong><p>웹 디자이너 · UI/UX 디자이너<br>서비스 기획자 · 웹 퍼블리셔</p><h4>Contact</h4><div class="blank"></div></div>
-<div><h3>Education <small>학력 · 교육</small></h3><div class="blank"></div></div>
-<div><h3>Certificate <small>자격증</small></h3><div class="blank"></div></div>
-<div><h3>Skills <small>기술과 도구</small></h3><strong>Design</strong><p>정보 구조 · 화면 설계 · 반응형 웹</p><strong>Frontend</strong><p>HTML · CSS · JavaScript</p><strong>Tools</strong><p>Git · GitHub</p></div>
-</div></div></section>
+
 <section class="catalog"><div class="wrap"><h2>작품 둘러보기</h2><button id="toggleReel">Ⅱ　멈춤</button></div><div class="parade"></div></section><section id="about" class="wrap about"><small>CASE STUDIES　/　웹 · 앱 · 게임</small><h2>프로젝트별 설계 과정</h2></section>
 <section id="work" class="work"><div class="wrap showroom"><div><small>WEB DESIGN</small><h2>랜딩페이지</h2><div class="choice"></div></div><div aria-live="polite" class="single"></div></div></section>
 <div id="archive"></div>
@@ -485,4 +601,4 @@ body.calm #about .playcase:has(video) .pausePlay{display:none}
 <section id="news" class="collection"><div class="wrap"><small>03　/　SOCIAL CONTENT</small><h2>카드뉴스</h2><div class="newsDesk"><div class="newsFan"></div><div class="newsList"></div></div></div></section></main>
 <footer><strong>Sejin Park</strong><a href="https://github.com/tpwls4470" target="_blank" rel="noopener">GitHub ↗</a><a href="#top">처음으로 ↑</a></footer>
 <dialog><div class="bar"><b id="title"></b><button onclick="modal.close()">닫기 ×</button></div><div id="media"></div><div id="pager"></div></dialog>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script><script src="portfolio.js?v=19"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script><script src="portfolio.js?v=20"></script></body></html>
