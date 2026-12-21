@@ -450,6 +450,9 @@ body .introTitle h1{font:850 min(10.2vw,15svh)/1 var(--title);letter-spacing:-.0
 #about .playcase:has(video):before{content:"";position:absolute;inset:-20%;background:var(--still) center/cover;filter:blur(28px);opacity:.46;z-index:-2}
 #case5{--still:url(preview/s.jpg)}#case6{--still:url(preview/t.jpg)}
 @media(max-width:900px){#about .playcase:has(video){flex-direction:column;gap:4vh}#about .playcase:has(video) .backPlay{order:0;width:94%;margin:0}#about .playcase:has(video) .gameIntro{width:94%;padding:0 1vw}.playcase:has(video) .gameSteps{margin:14px 0}}
+.flipGallery a:hover span,.flipGallery a:focus-visible span{opacity:1!important}
+#about .playcase,#about .remake{scroll-margin-top:59px}
+@media(max-width:760px){#about .playcase,#about .remake{scroll-margin-top:45px}}
 </style></head>
 <body id="top"><header><a class="logo" href="#top">SEJIN <i>Park</i></a><button id="navBtn" aria-expanded="false" aria-controls="mainNav">메뉴</button><nav id="mainNav"><a href="#results">성과</a><a href="#story">기획</a><a href="#profile">소개</a><a href="#about">작품</a><a href="#work">랜딩</a><a href="#details">상세페이지</a><a href="#banners">배너</a><a href="#news">카드뉴스</a></nav><button id="motion">모션 끄기</button></header>
 <main><section class="opening" aria-label="작품에서 콘텐츠 기획으로"><div class="showStage">
@@ -478,4 +481,4 @@ body .introTitle h1{font:850 min(10.2vw,15svh)/1 var(--title);letter-spacing:-.0
 <section id="news" class="collection"><div class="wrap"><small>03　/　SOCIAL CONTENT</small><h2>카드뉴스</h2><div class="newsDesk"><div class="newsFan"></div><div class="newsList"></div></div></div></section></main>
 <footer><strong>Sejin Park</strong><a href="https://github.com/tpwls4470" target="_blank" rel="noopener">GitHub ↗</a><a href="#top">처음으로 ↑</a></footer>
 <dialog><div class="bar"><b id="title"></b><button onclick="modal.close()">닫기 ×</button></div><div id="media"></div><div id="pager"></div></dialog>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script><script src="portfolio.js?v=17"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script><script src="portfolio.js?v=18"></script></body></html>

@@ -138,7 +138,24 @@ const playing=new IntersectionObserver(entries=>entries.forEach(({target,isInter
 function syncPlay(target){
  const active=target.dataset.inview==='true'&&!calm&&!document.hidden&&target.dataset.paused!=='true'
  const movie=target.querySelector('video')
- if(movie){movie.muted=true;if(active)movie.play().catch(()=>{});else movie.pause();return}
+ if(movie){
+ clearInterval(target.watch)
+ movie.muted=true
+ if(!active){movie.pause();return}
+ let last=-1,attempted=false
+ const play=()=>movie.play().catch(()=>{target.parentNode.querySelector('.pausePlay').textContent='▶　재생';target.dataset.paused='true';clearInterval(target.watch)})
+ play()
+ target.watch=setInterval(()=>{
+ if(movie.readyState<2||movie.seeking||document.hidden)return
+ if(movie.currentTime===last&&!attempted){
+ attempted=true
+ if(movie.duration>0)movie.currentTime=(last+.04)%movie.duration
+ play()
+ }else if(movie.currentTime!==last)attempted=false
+ last=movie.currentTime
+ },650)
+ return
+ }
  if(active&&!target.firstElementChild){
  const f=document.createElement('iframe')
  f.title=target.dataset.name+' 자동 플레이';f.tabIndex=-1;f.allow='autoplay'
@@ -424,9 +441,9 @@ function motionDesign(){
  }
  document.body.classList.add('filmReady')
  const deck=all('.flipGallery a'), scene=$('.showStage'),caption=$('.introTitle'),outro=$('.turn')
- const camera={p:0}
+ const opening=$('.opening')
  function project(){
- const t=camera.p,small=innerWidth<761,w=innerWidth,pass=phase(t,0,.66),fly=phase(t,.32,.84)
+ const t=progress(opening),small=innerWidth<761,w=innerWidth,pass=phase(t,0,.66),fly=phase(t,.32,.84)
  const travel=small?2.7:1.76
  scene.style.setProperty('--night',phase(t,.19,.69))
  scene.style.setProperty('--step',100*t+'%')
@@ -437,11 +454,13 @@ function motionDesign(){
  outro.style.transform='scale('+(.45+.55*reveal)+') translateY('+(30-30*reveal)+'%)'
  outro.style.opacity=reveal
  deck.forEach((el,k)=>{
- let d=k-4+1.42*(1-pass)-travel*pass,abs=Math.abs(d)
+ let d=k-4+1*(1-pass)-travel*pass,abs=Math.abs(d)
  let exit=phase(fly,Math.min(.42,abs*.08),1)
- let x=d*(small?.46:.205)*(1+exit*.95),z=-abs*(small?.34:.146)+(small?1.35:.86)*exit
+ let x=d*(small?.49:.22)*(1+exit*.95),z=-abs*(small?.34:.146)+(small?1.35:.86)*exit
  let y=-pass*innerHeight*.095+Math.min(3,abs)*innerHeight*.017+Math.sin(k*2+t*5)*innerHeight*.016
- let ry=-Math.tanh(d*.77)*49,rz=Math.tanh(d)*5*(1-exit)
+ let ry=-Math.tanh(d*.77)*49+Math.sign(d)*exit*94,rz=Math.tanh(d)*5*(1-exit)+(k%2?1:-1)*exit*32
+ y+=exit*(k%2?1:-1)*innerHeight*.48
+ el.querySelector('span').style.opacity=1-phase(abs,.65,1.28)
  el.style.transform='translate(-50%,-50%) translate3d('+x*w+'px,'+y+'px,'+z*w+'px) rotateY('+ry+'deg) rotateZ('+rz+'deg)'
  el.style.opacity=1-phase(exit,.44,.96)
  el.inert=exit>.65
@@ -450,8 +469,11 @@ function motionDesign(){
  project()
  gsap.from('.introTitle',{y:36,autoAlpha:0,duration:.88,ease:'power3.out',clearProps:'opacity,visibility,transform',onComplete:project})
  gsap.from('.flipGallery img',{clipPath:'inset(100% 0 0 0)',stagger:{each:.075,from:'center'},duration:.86,ease:'power3.inOut'})
- gsap.to(camera,{p:1,ease:'none',onUpdate:project,scrollTrigger:{trigger:'.opening',start:'top top',end:'bottom bottom',scrub:.3,onRefresh:project}})
- return ()=>{document.body.classList.remove('filmReady');deck.forEach(el=>{el.style.removeProperty('transform');el.style.removeProperty('opacity');el.inert=false});[caption,outro,scene,$('.introNext')].forEach(el=>el.removeAttribute('style'))}
+ const scrollIntro=()=>{if(opening.getBoundingClientRect().bottom>=0)project()}
+ addEventListener('scroll',scrollIntro,{passive:true})
+ addEventListener('resize',scrollIntro)
+ ScrollTrigger.create({trigger:opening,start:'top top',end:'bottom bottom',onUpdate:project,onRefresh:project})
+ return ()=>{removeEventListener('scroll',scrollIntro);removeEventListener('resize',scrollIntro);document.body.classList.remove('filmReady');deck.forEach(el=>{el.style.removeProperty('transform');el.style.removeProperty('opacity');el.inert=false});[caption,outro,scene,$('.introNext')].forEach(el=>el.removeAttribute('style'))}
 
  })
  ScrollTrigger.refresh()
