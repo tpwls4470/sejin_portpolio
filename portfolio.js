@@ -4,12 +4,12 @@ projects.push(['dy','Dyson','청소기 헤드가 비추는 먼지를 첫 화면�
 const sites=['GODIVA','FIVE-GUYS-','BIBIGO','dyson','meta-ai-glass'].map(n=>'https://tpwls4470.github.io/'+n+'/')
 const pieces=[['b5','한정선 · 찰떡궁합'],['b4','니베아 맨 · 립케어'],['b7','팀홀튼 · 크리스마스'],['b2','남성 스킨케어 · 할인 배너'],['b10','아디다스 · 데일리룩'],['b0','라운드랩 · 자작나무'],['b8','필립스 · 전기면도기'],['b1','코카콜라 · 겨울'],['b6','나랑드사이다 · 윈터 페스타'],['b3','저스트보니 · 겨울 세일'],['b9','저스트보니 · 기모 청팬츠']]
 const detailNames=['교촌 · 치킨','나랑드사이다 · 제로 칼로리','TENDER · 닭가슴살','로지텍 · LIFT 버티컬 마우스','메타 글래스 · AI 안경','스탠리 · 텀블러','카스 · 첫 모금']
-pieces.splice(4,0,...detailNames.map((t,i)=>['d'+i,t,2]))
-const labels=['전체','배너','상세페이지','카드뉴스']
 function hydrate(){all('img[data-k]').forEach(el=>{if(!el.hasAttribute('src')&&covers[el.dataset.k])el.src=covers[el.dataset.k]})}
 let full,request=0
+// Reuse the published archive when file:// cannot fetch local JSON.
+const mediaRoot=location.protocol==='file:'?'https://tpwls4470.github.io/sejin_portpolio/':''
 async function resources(){
- const r=await fetch('media.html');if(!r.ok)throw Error()
+ const r=await fetch(mediaRoot+'media.html');if(!r.ok)throw Error()
  const raw=await r.text(),a='const files=',b=',example=URL.createObjectURL(new Blob([',c='],{type:"text/html"}',mid=raw.indexOf(b)
  const files=JSON.parse(raw.slice(raw.indexOf(a)+a.length,mid))
  const page=JSON.parse(raw.slice(mid+b.length,raw.indexOf(c,mid)))
@@ -36,9 +36,6 @@ async function openArt(k,t,page=0){
 
 modal.onclose=()=>{request++;$('#media').replaceChildren()}
 document.addEventListener('keydown',e=>{if(modal.open&&$('#pager').children.length&&['ArrowLeft','ArrowRight'].includes(e.key))$('#pager').children[+(e.key==='ArrowRight')].click()})
-let calm=matchMedia('(prefers-reduced-motion: reduce)').matches,selected=-1,manual=0
-const reveal=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');if(!e.target.matches('.stat'))e.target.classList.add('appear');reveal.unobserve(e.target)}}),{threshold:.06})
-all('.stat,.about h2,.archive h2,.metrics h2,.entry').forEach(x=>reveal.observe(x))
 const studies=[
 ['서울와인','웹 리디자인 · 납품 완료','선물할 와인을 고를 때, 품종부터 알아야 할까?','UX/UI 기획 · 프런트엔드 · 관리자 설계','고객 웹 12.01–03 / 관리자 12.16–17','고객 웹 납품 완료 · 관리자 체험판','https://tpwls4470.github.io/wine/','사이트 보기',
 '가격과 종류가 한꺼번에 보이고, 국가를 고르면 선택해 둔 와인 종류가 풀렸습니다. 선물을 준비하는 사람에게는 예산과 용도가 더 쉬운 출발점이었습니다.',
@@ -91,7 +88,6 @@ const studies=[
 '두 선수는 상대를 바라봅니다. 주먹과 상대의 접촉을 타격 기준으로 삼고, 타이어 밖으로 기준 발을 빼면 실격되는 규칙을 적용했습니다.',
 '몸이 늘어나 보이는 문제를 줄이기 위해 발을 기준으로 자세와 타격 범위를 조정했습니다. 어두운 관중석과 밝은 경기장을 대비시켜 중앙의 두 선수에 시선을 모았습니다.',
 '시작 화면의 행동을 FIGHT 하나로 줄이고 타이어를 버튼과 로고에 반복해 첫 화면부터 경기 규칙을 떠올리게 했습니다.']]
-
 const artPath=k=>'folio/'+k+'.webp'
 const series=[['쿠팡 숨은 꿀템',[12,18,14,10,2]],['진짜 초콜릿 고르기',[26,8,6,20]],['일본 여행 전 꿀팁',[16]],['겨울 안국 데이트 코스',[22]],['크리스마스 데이트 코스',[24]],['겨울 국내 여행지',[28]],['모두의 AI 사용법',[30]],['모바일 게임 추천',[32]],['터치스크린 맥북 활용법',[34]]]
 function showNews(n,i=0){
@@ -108,734 +104,261 @@ function showNews(n,i=0){
  all('#pager button').forEach((b,j)=>b.onclick=()=>move(j?1:-1))
  let x;im.ontouchstart=e=>x=e.touches[0].clientX;im.ontouchend=e=>{let dx=x-e.changedTouches[0].clientX;if(Math.abs(dx)>45)move(Math.sign(dx))}
 }
-function frame(i,mob){
- const w=mob?390:1440,h=mob?830:920
- return '<div class="device '+(mob?'phone':'')+'"><iframe tabindex="-1" loading="lazy" title="'+studies[i][0]+' 구현 화면" width="'+w+'" height="'+h+'" src="'+studies[i][6]+'"></iframe></div>'
-}
 const original=['https://seoulwines.com/','https://www.kawfartist.kr/hkor/userMain/hkorMain.do?sso=ok']
-function redesign(box,i,d,order){
- box.classList.add('remake','remake'+i)
- box.innerHTML='<div class="remakeInner"><div class="brief"><small>0'+(order+1)+'　/　WEB REDESIGN</small><h3>'+d[0]+'</h3><p>'+[ '용도와 예산부터 고르는 와인 쇼핑몰','신청·조회·출력을 한 화면에서'][i]+'</p><dl>'+['역할','기간','상태'].map((k,j)=>'<dt>'+k+'</dt><dd>'+d[j+3]+'</dd>').join('')+'</dl><div class="delta"></div><a class="visitNew" href="'+d[6]+'" target="_blank" rel="noopener">작업 사이트 ↗</a> <a href="'+original[i]+'" target="_blank" rel="noopener noreferrer">기존 사이트 ↗</a>'+(i?'':' <a href="https://seoul-wine-admin-preview.vercel.app/admin/" target="_blank" rel="noopener">관리자 ↗</a>')+'</div><div class="compareBox"><div class="switches"><div><button>Before</button><button>After</button></div><div><button>PC</button><button>모바일</button></div></div><div class="machine"></div></div></div>'
- const machine=box.querySelector('.machine'),buttons=box.querySelectorAll('.switches button'),caption=box.querySelector('.delta')
- let after=true,mob=false
- function update(){
- buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String([!after,after,!mob,mob][k])))
- const words=d[14][Number(mob)]
- caption.innerHTML='<small>'+(after?'AFTER':'BEFORE')+'</small><strong>'+words[Number(after)]+'</strong>'
- const dest=after?d[6]:original[i]
- machine.classList.toggle('compact',mob)
- machine.innerHTML='<div class="device '+(mob?'phone':'')+'"><iframe loading="lazy" tabindex="-1" referrerpolicy="no-referrer" title="'+d[0]+(after?' 리디자인':' 기존 사이트')+'" width="'+(mob?390:1440)+'" height="'+(mob?830:900)+'" src="'+dest+'"></iframe></div>'
- fit(machine)
- if(!calm&&window.gsap)gsap.from(machine.firstElementChild,{clipPath:'inset(0 100% 0 0)',duration:.48,ease:'power3.out'})
- }
- buttons.forEach((b,k)=>b.onclick=()=>{if(k<2)after=k===1;else mob=k===3;update()})
- observer.observe(machine);update()
-}
-const playing=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
- target.dataset.inview=String(isIntersecting)
- syncPlay(target)
-}),{threshold:.18})
-function syncPlay(target){
- const active=target.dataset.inview==='true'&&!calm&&!document.hidden&&target.dataset.paused!=='true'
- const movie=target.querySelector('video')
- if(movie){
- clearInterval(target.watch)
- movie.muted=true
- const animate=()=>{
-   clearInterval(target.watch)
-   movie.pause()
-   target.dataset.fallback='true'
-   if(target.querySelector('img'))return
-   const im=new Image()
-   im.alt=''
-   im.src=movie.poster.replace('.jpg','.webp')
-   target.append(im)
- }
- if(!active){movie.pause();target.querySelector('img')?.remove();return}
- if(target.dataset.fallback==='true'){animate();return}
- let last=-1
- target.watch=setInterval(()=>{
-   if(!movie.error&&(!movie.readyState||document.hidden))return
-   if(movie.error||movie.paused||Math.abs(movie.currentTime-last)<.012)animate()
-   last=movie.currentTime
- },1100)
- movie.play().catch(()=>{if(target.dataset.inview==='true'&&!document.hidden&&!calm&&target.dataset.paused!=='true')animate()})
- return
- }
- if(active&&!target.firstElementChild){
- const f=document.createElement('iframe')
- f.title=target.dataset.name+' 자동 플레이';f.tabIndex=-1;f.allow='autoplay'
- const aquarium=target.dataset.game==='0'&&!window.WebGLRenderingContext || target.dataset.game==='0'&&!document.createElement('canvas').getContext('webgl')
- f.src=aquarium?'preview/aquarium.html?v=16':'preview/play'+target.dataset.game+'.html?v=15'
- if(aquarium)target.parentNode.querySelector('small').textContent='05　/　3D 게임 · 수조 모드 미리보기'
- target.append(f)
- }else if(!active)target.replaceChildren()
-}
-function resetGames(){all('.backPlay').forEach(syncPlay)}
-document.addEventListener('visibilitychange',resetGames)
-function gameCase(box,i,d,order,action){
- box.classList.add('playcase')
- const n=i-4
- box.innerHTML='<div class="backPlay" aria-hidden="true" data-name="'+d[0]+'" data-game="'+n+'"></div><div class="gameIntro"><div><small>0'+(order+1)+'　/　'+d[1]+(i>4?' · 실제 플레이':'')+'</small><h3>'+d[0]+'</h3><p>'+d[2]+'</p><div class="gameSteps">'+briefs[i].slice(2,5).map(w=>'<span>'+w+'</span>').join('')+'</div>'+action+'<button class="readPlay">설계 보기 ＋</button></div><button class="pausePlay">Ⅱ　재생 멈춤</button></div>'
- const back=box.querySelector('.backPlay'),pause=box.querySelector('.pausePlay')
- if(n>0)back.innerHTML='<video muted playsinline preload="none" loop poster="preview/'+(n===1?'s':'t')+'.jpg" src="preview/'+(n===1?'s':'t')+'.webm"></video>'
- playing.observe(back)
- pause.onclick=()=>{const stop=back.dataset.paused!=='true';back.dataset.paused=String(stop);pause.textContent=stop?'▶　다시 재생':'Ⅱ　재생 멈춤';syncPlay(back)}
- box.querySelector('.readPlay').onclick=()=>{
- $('#title').textContent=d[0]+' · 프로젝트 기록'
- $('#pager').replaceChildren()
- $('#media').innerHTML='<div class="studyCopy gameNotes"><p>'+d.slice(3,6).join('　/　')+'</p>'+summaryPanel(i,d)+'</div>'
- modal.showModal();modal.scrollTop=0
- }
-}
 function fit(el){const f=el.querySelector('iframe');if(f)f.style.transform='scale('+parseFloat(getComputedStyle(f.parentNode).width)/Number(f.width)+')'}
 const observer=new ResizeObserver(rows=>rows.forEach(r=>fit(r.target)))
 studies[3][6]='https://subcheck-mobile-tpwls4470.satinyshark14.chatgpt.site/'
 studies[3][7]='모바일 웹앱 열기'
 studies[5][6]='https://stressroom.vercel.app/'
 studies[5][7]='게임 시작'
-const briefs=[
- ['국가를 바꾸면 종류가 초기화','종류와 국가를 각각 저장','용도 선택','예산 설정','와인 비교','필터 조합 유지'],
- ['신청과 출력이 한 메뉴에 혼재','업무별 첫 화면 분리','업무 선택','기준 확인','신청·출력','15개 분야별 안내'],
- ['체험보다 먼저 보이는 구매 버튼','브랜드 체험 후 상품 노출','큐브 회전','브랜드 체험','스탬프 수집','이미지 용량 약 89% 절감'],
- ['오래된 잔액을 현재 값으로 오인','확인 시점과 잔량을 함께 표시','서비스 연결','잔량 확인','결제 알림','확장 0.8.0 테스트 86개 통과'],
- ['잡은 뒤 수납까지 긴 대기','이동하면서 잡은 생물 회수','도구 선택','포획·회수','판매·강화','집게 수납 1.94초 → 0.97초'],
- ['걷는 소리로 공간 구분 불가','바닥 재질에 따라 발소리 변경','장소 선택','이동·집기','투척·파괴','폐아파트 그리기 호출 133 → 95회 / 프레임'],
- ['생소한 한 발 고정 규칙','경기 전 발을 넣는 장면 연출','선수 입장','한 발 고정','근접 대전','기준 발이 벗어나면 실격']
+
+const motionPref=matchMedia('(prefers-reduced-motion: reduce)')
+let calm=motionPref.matches,lenis,engine
+const brief=[
+ ['성수동 팝업을 손끝으로 돌려보는 모바일 웹앱','체험보다 먼저 보이는 구매 버튼','브랜드 체험을 마친 뒤 상품 노출','이미지 용량 약 89% 절감','모바일 웹앱','WebP'],
+ ['구독료와 남은 사용량을 한눈에 보는 웹앱','오래된 잔액을 현재 값으로 오인','확인 시점과 잔량을 함께 표시','확장 0.8.0 테스트 86개 통과','웹앱','사용량 관리'],
+ ['용도와 예산으로 찾는 와인 쇼핑몰','국가를 고르면 초기화되던 와인 종류','용도와 예산으로 좁힌 뒤 필터 유지','고객 웹 납품 완료','웹 리디자인','납품 완료'],
+ ['신청·조회·출력을 한 화면에서','신청과 출력 경로가 긴 안내에 묻힘','첫 화면에서 업무별로 바로 진입','반응형 팀 시안 구현 · 기관 제안 미채택','공공 서비스','팀 프로젝트']
 ]
-function summaryPanel(i,d){
- const b=briefs[i]
- return '<div class="route" aria-label="사용 흐름">'+b.slice(2,5).map((v,k)=>'<div><small>0'+(k+1)+'</small><strong>'+v+'</strong></div>').join('')+'</div><table class="matrix"><tbody>'+['문제','설계','핵심'].map((l,k)=>'<tr><th scope="row">'+l+'</th><td>'+b[[0,1,5][k]]+'</td></tr>').join('')+'</tbody></table><details class="notes"><summary>설계 과정과 회고</summary>'+['문제 발견','화면과 경험','','핵심 로직','어려움과 설계 결정','회고'].map((l,k)=>l?'<div><strong>'+l+'</strong><p>'+d[8+k]+'</p></div>':'').join('')+'</details>'
-}
-const liveObserver=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
- if(isIntersecting&&!target.firstElementChild){
- const f=document.createElement('iframe')
- f.title=target.dataset.title+' 실제 시작 화면'
- f.width=target.dataset.mobile?'390':'1440'
- f.height=target.dataset.mobile?'830':'920'
- f.tabIndex=-1
- f.src=target.dataset.url
- target.append(f);fit(target)
- }else if(!isIntersecting&&target.firstElementChild)target.replaceChildren()
-}),{rootMargin:'220px 0px'})
-function showLive(i){
- const el=$('#screen'+i),d=studies[i],mobile=i===3
- el.innerHTML='<a target="_blank" rel="noopener" href="'+d[6]+'" aria-label="'+d[0]+' 새 창에서 열기"><div class="device '+(mobile?'phone':'')+'" data-title="'+d[0]+'" data-url="'+(mobile?'preview/subcheck.html':i===6?'preview/tire.html':d[6])+'" '+(mobile?'data-mobile="yes"':'')+'></div></a>'
- const container=el.querySelector('.device')
- observer.observe(container);liveObserver.observe(container)
-}
-const host=$('#about')
-const menu=document.createElement('div');menu.className='caseMenu';host.append(menu)
-;[2,3,0,1,4,5,6].forEach((i,order)=>{const d=studies[i]
- const id='case'+order
- const label=['서울와인','예술인경력','성수팝','서브체크','해루질','스트레스룸','타이어 파이트'][i]
- menu.insertAdjacentHTML('beforeend','<a href="#'+id+'">'+label+'</a>')
- const box=document.createElement('div');box.id=id;box.className='study'
- const action=d[6]?'<a class="cta" target="_blank" rel="noopener" href="'+d[6]+'">'+d[7]+' ↗</a>':''
- if(i<2||i>=4){if(i<2)redesign(box,i,d,order);else gameCase(box,i,d,order,action);host.append(box);return}
- box.innerHTML='<div class="studyHead"><small>0'+(order+1)+' / 07　 '+d[1]+'</small><h3>'+d[0]+'</h3><p>'+d[2]+'</p></div><div class="studyBody"><div class="stickyArt"><div class="exhibit e'+i+'" id="screen'+i+'"></div></div><div class="studyCopy"><dl>'+['역할·팀','작업 기간','배포 상태'].map((x,k)=>'<dt>'+x+'</dt><dd>'+(k===1&&!d[4].startsWith('2026')?'2026. ':'')+d[k+3]+'</dd>').join('')+'</dl>'+summaryPanel(i,d)+action+(i===0?' <a class="aux" target="_blank" rel="noopener" href="https://seoul-wine-admin-preview.vercel.app/admin/">관리자 미리보기 ↗</a>':'')+'</div></div>'
- host.append(box)
- const el=$('#screen'+i)
- if(i===2)el.innerHTML="";else showLive(i)
- 
- box.querySelectorAll('.studyHead,.insight').forEach(x=>reveal.observe(x))
+const cases=[2,3,0,1].map(i=>studies[i])
+const wine='https://tpwls4470.github.io/wine/assets/purpose-2.png',artist='https://tpwls4470.github.io/teamproject/assets/artists-singer.webp'
+const link=(href,title)=>'<a target="_blank" rel="noopener noreferrer" href="'+href+'">'+title+' ↗</a>'
+const device=(url,name,w=390,h=820)=>'<div class="device" style="aspect-ratio:'+w+'/'+h+'"><iframe loading="lazy" width="'+w+'" height="'+h+'" src="'+url+'" title="'+name+'" tabindex="-1" referrerpolicy="no-referrer"></iframe></div>'
+const mini=['preview/seongsu.html?v=12#home','preview/subcheck.html']
+const notes=d=>`<details><summary>설계 과정과 회고</summary><div>${['문제 발견','화면과 경험','사용 흐름','핵심 로직','해결 과정','회고'].map((key,i)=>'<h4>'+key+'</h4><p>'+d[i+8]+'</p>').join('')}</div></details>`
+$('#cases').innerHTML=cases.map((d,i)=>`<section id="case${i}" class="study"><div class="wrap dual">
+<div class="brief"><p class="label">03.${i+1}　/　${d[1]}</p><h2>${d[0]}</h2><p class="line">${brief[i][0]}</p>
+<dl class="facts">${['문제','설계','결과'].map((key,j)=>'<dt>'+key+'</dt><dd>'+brief[i][j+1]+'</dd>').join('')}</dl>
+<p class="credits">${d[3]}<br>${d[4]}<br>${d[5]}</p>
+<div class="actions">${link(d[6],d[7])} ${i===2?link('https://seoul-wine-admin-preview.vercel.app/admin/','관리자'):i===1?link('https://github.com/tpwls4470/subcheck','GitHub'):''}
+${i>=2?link(original[i-2],'기존 사이트'):''}</div>${notes(d)}</div>
+<div class="visual ${i<2?'apps':'web'}"><div class="drawing"></div>
+${i<2?device(mini[i],d[0]+' 실제 모바일 화면'):`<div class="switch"><div><button>Before</button><button>After</button></div><div><button>PC</button><button>모바일</button></div></div><div class="frame"></div><p class="delta"></p>`}
+</div></div></section>`).join('')
+const frames=all('.device')
+const send=node=>node.contentWindow?.postMessage({kind:'portfolio',play:node.dataset.play==='true'&&!calm},location.protocol==='file:'?'*':location.origin)
+const homeWatch=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{target.dataset.play=String(isIntersecting);send(target)}))
+frames.forEach(div=>{
+ observer.observe(div)
+ const f=div.firstElementChild
+ if(f.getAttribute('src').includes('seongsu')){homeWatch.observe(f);f.onload=()=>send(f)}
 })
-const caseLinks=all('.caseMenu a'),boxes=all('.study')
-let currentCase=-1
-function highlight(){
- if(document.body.classList.contains('inCover'))return
- const n=boxes.findIndex(b=>{let r=b.getBoundingClientRect();return r.top<innerHeight*.48&&r.bottom>innerHeight*.48})
- if(currentCase===n)return;currentCase=n
- caseLinks.forEach((a,i)=>a.classList.toggle('chosen',n===i))
- if(n!==-1)menu.scrollLeft=caseLinks[n].offsetLeft-menu.clientWidth/2+caseLinks[n].clientWidth/2
-}
-addEventListener('scroll',highlight,{passive:true});highlight()
-
-const wall=$('.posterWall'),desk=$('.newsDesk')
-let newsIndex=-1
-const posterOrder=['b5','b4','b7','b2','b10','b0','b8','b1','b3','b6','b9']
-posterOrder.forEach((key,i)=>{
- const title=pieces.find(x=>x[0]===key)[1],wide=key==='b2'||key==='b6'
- const button=document.createElement('button')
- button.className='post '+(wide?'wide':key==='b10'?'tall':'')
- button.innerHTML='<figure><img alt="" '+(wide?'src="'+artPath(key)+'"':'data-k="'+key+'"')+'></figure><b>'+title+' ↗</b>'
- button.onclick=()=>openArt(key,title)
- wall.append(button)
+all('.web').forEach((box,i)=>{
+ const b=[...box.querySelectorAll('button')],d=cases[i+2],wrap=box.querySelector('.frame')
+ let after=true,mobile=false
+ function select(){
+ b.forEach((el,k)=>el.setAttribute('aria-pressed',[!after,after,!mobile,mobile][k]))
+ const src=after?d[6]:original[i]
+ if(wrap.firstChild)observer.unobserve(wrap.firstChild)
+ wrap.innerHTML=device(src,d[0]+(after?' 개선안':' 기존 홈페이지'),mobile?390:1440,mobile?830:900)
+ wrap.classList.toggle('phone',mobile)
+ observer.observe(wrap.firstChild);fit(wrap.firstChild)
+ box.querySelector('.delta').textContent=d[14][+mobile][+after]
+ if(!calm)wrap.animate([{clipPath:'inset(0 90% 0 0)'},{clipPath:'inset(0)'}],{duration:480})
+ }
+ b.forEach((el,k)=>el.onclick=()=>{if(k<2)after=k===1;else mobile=k===3;select()});select()
 })
-// Gallery and cover flow use native vertical scroll and the same keyboard controls.
-const programs=[
- ['성수팝','APP · 01','손끝으로 돌려보는 성수동 팝업','preview/seongsu.html?v=12#home','SEONGSU<br>POP'],
- ['서브체크','APP · 02','구독료와 남은 사용량을 한눈에','preview/subcheck.html','Subcheck'],
- ['서울와인','WEB · 03','용도와 예산으로 찾는 와인 · 납품 완료','https://tpwls4470.github.io/wine/assets/purpose-2.png'],
- ['예술인경력정보시스템','WEB · 04','신청부터 증명서 출력까지','https://tpwls4470.github.io/teamproject/assets/artists-singer.webp'],
- ['심해 해루질','GAME · 05','잠수하고 채집해 장비를 키우는 바다 탐험','https://oceangame-seven.vercel.app/assets/deep-reef.jpg'],
- ['스트레스룸','GAME · 06','사물을 던지고 부수는 1인칭 액션','preview/s.jpg'],
- ['타이어 파이트','GAME · 07','타이어에 한 발씩 넣고 겨루는 복싱','preview/t.jpg']
+const social=[['YouTube','https://www.youtube.com/@천방지축이슬이','3,205,831회','구독자 약 4,180명'],['Instagram','https://www.instagram.com/eeseul_ll/','약 115만 회','팔로워 1,027명'],['TikTok','https://www.tiktok.com/@eeseul2','약 29.6만 회','팔로워 615명 · 좋아요 5,782개']]
+$('#metrics').innerHTML=social.map(([name,url,n,f])=>'<div>'+link(url,name)+'<strong>'+n+'</strong><span>'+f+'</span></div>').join('')+'<p>2026.12.21 공개 프로필 기준 · 인스타그램 조회수는 12.19 운영 기록, 틱톡은 공개 영상 69편의 조회수 표시값을 합산한 추정치입니다.</p>'
+const tabs=['배너','랜딩페이지','상세페이지','카드뉴스','게임']
+const bin=$('#items')
+const pic=src=>'<img loading="lazy" src="'+src+'" alt="">'
+const launch=(title,src)=>{request++;$('#title').textContent=title;$('#pager').replaceChildren();$('#media').innerHTML=src;modal.scrollTop=0;modal.showModal()}
+const games=['https://oceangame-seven.vercel.app/assets/deep-reef.jpg','preview/s.jpg','preview/t.jpg']
+const groups=[
+ studies.slice(4).map((d,i)=>[d[0],pic(games[i]),()=>{
+ const id=i===1?'s':'t'
+ const vid=i?'<video muted playsinline controls loop '+(calm?'':'autoplay')+' poster="preview/'+id+'.jpg" src="preview/'+id+'.webm"></video>':calm?pic(games[0]):'<iframe title="심해 해루질 미리보기" src="preview/play0.html?v=15"></iframe>'
+ launch(d[0],vid+'<div class="info"><p>'+d[2]+'</p>'+link(d[6],'게임 시작')+notes(d)+'</div>')
+ }]),
+ [1,3,4,0,2].map(i=>{
+ const [key,name,copy]=projects[i],url=sites[i],src=key==='dy'?'art/dyson.webp':key==='meta'?url+'assets/01_hero_meta_ai_glasses.webp':''
+ return [name,src?pic(src):'<img alt="" data-k="'+key+'">',()=>{
+ launch(name,'<div class="info"><p>'+copy+'</p>'+link(url,'사이트 보기')+(src?'':'<button id="original">'+(key==='five'?'인터랙션 체험':'전체 시안 보기')+' ↗</button>')+'</div>'+(src?pic(src):'<img data-k="'+key+'" alt="">'));hydrate()
+ if(!src)$('#original').onclick=()=>openArt(key,name)
+ }]
+ }),
+ detailNames.map((n,i)=>[n,pic('art/p'+i+'.webp'),()=>openArt('d'+i,n)]),
+ pieces.map(([key,n])=>[n,['b2','b6'].includes(key)?pic(artPath(key)):'<img alt="" data-k="'+key+'">',()=>openArt(key,n)]),
+ series.map(([n,ids],i)=>[n,pic(artPath('news'+ids[0])),()=>showNews(i)])
 ]
-const strip=$('.strip')
-strip.innerHTML=programs.map(([name,type,caption,src,brand],i)=>{
- const visual=i<2?'<div class="miniBrand">'+brand+'</div><div class="miniPhone"><iframe tabindex="-1" loading="lazy" width="390" height="820" title="'+name+' 홈" src="'+src+'"></iframe></div>':(i===2?'<div class="miniBrand">Seoul Wine</div>':'')+'<img loading="lazy" src="'+src+'" alt="">'
- return '<a class="workSlide w'+i+'" href="#case'+i+'"><div class="still" aria-hidden="true">'+visual+'</div><div class="workLabel"><small>'+type+'</small><h3>'+name+'</h3><p>'+caption+'</p></div><span class="workOpen">↗</span></a>'
-}).join('')
-all('.miniPhone').forEach(el=>observer.observe(el))
-const slides=all('.workSlide'),posters=all('.posterWall .post')
-const bannerName=$('#bannerName'),range=$('#bannerRange'),keys=all('.railKeys button')
-$('.dots').innerHTML=slides.map((el,i)=>'<button aria-label="'+programs[i][0]+' 선택"></button>').join('')
-const marks=all('.dots button')
-let posterAt=-1,workAt=-1
-const num2=n=>String(n).padStart(2,'0')
-function activateWork(i){
- if(workAt===i)return
- workAt=i;$('#workCount').textContent=num2(i+1)+' / 07'
- keys[0].disabled=i===0;keys[1].disabled=i===6
- marks.forEach((m,k)=>m.setAttribute('aria-pressed',i===k))
- slides.forEach((el,k)=>el.tabIndex=k===i?0:-1)
-}
-function activatePoster(i){
- if(posterAt===i)return
- posterAt=i;range.value=i
- $('#bannerCount').textContent=num2(i+1)+' / 11'
- bannerName.textContent=pieces.find(p=>p[0]===posterOrder[i])[1]
- posters.forEach((el,k)=>{el.tabIndex=k===i?0:-1;el.setAttribute('aria-label',pieces.find(p=>p[0]===posterOrder[k])[1]+(i===k?' 확대':' 선택'))})
-}
-function makeRail(section,stage,items,select,project){
- const pin=section.firstElementChild,last=items.length-1
- const lead=project?.6:.23,tail=.24
- let position=0,target=0,raf=0,stamp=0,inside=false,active=-2,step=0
- function measure(){step=items[0].offsetWidth;active=-2}
- function paint(p){
-   if(active===p)return
-   active=p;select(Math.max(0,Math.round(p)))
-   for(let i=0;i<items.length;i++){
-     const d=i-p,a=Math.abs(d),el=items[i],side=Math.sign(d)
-     const show=a<(project?2.6:4.4)
-     el.style.visibility=show?'visible':'hidden'
-     if(!show)continue
-     const edge=Math.min(a,1)
-     const x=project?step*(d*.77+side*edge*.19):step*(d*.5+side*edge*.36)
-     const scale=project?1-edge*.27:1-edge*.23-Math.min(2,Math.max(0,a-1))*.095
-     const angle=project?d*-5:side*-Math.min(57,edge*42+Math.max(0,a-1)*9)
-     el.style.transform='translate(-50%,-50%) translate3d('+x+'px,0,0) rotateY('+angle+'deg) scale('+scale+')'
-     el.style.zIndex=String(100-Math.round(a*14))
-     el.style.opacity=String(project?Math.max(0,1-Math.max(0,a-.16)*.55):Math.max(0,1-a*.25))
-     el.style.pointerEvents=a<2.6?'auto':'none'
-   }
- }
- function tick(now){
-   raf=0
-   const dt=Math.min(64,Math.max(1,now-stamp));stamp=now
-   position+=(target-position)*(1-Math.exp(-dt/(project?74:58)))
-   if(Math.abs(position-target)<.001)position=target
-   paint(position)
-   if(position!==target)raf=requestAnimationFrame(tick)
- }
- function sync(){
-   const r=section.getBoundingClientRect(),near=r.bottom>=0&&r.top<=innerHeight
-   if(!near||calm){
-     if(raf)cancelAnimationFrame(raf)
-     raf=0;inside=false
-     if(calm)paint(position=Math.round(Math.max(0,position)))
-     return
-   }
-   const distance=Math.max(1,section.offsetHeight-pin.offsetHeight)
-   const raw=clamp(-r.top/distance)*(last+lead+tail)-lead
-   target=Math.max(0,Math.min(last,raw))
-   if(project){
-     target=Math.floor(target)+phase(target%1,.095,.905)
-     if(raw<0)target=-.08*(1-phase(raw,-lead,-.06))
-   }
-   if(!inside||!step){measure();inside=true;position=target;paint(position)}
-   if(position!==target&&!raf){stamp=performance.now();raf=requestAnimationFrame(tick)}
- }
- function go(value,instant=false){
-   const i=Math.min(last,Math.max(0,value))
-   if(calm){position=target=i;paint(i);return}
-   const span=section.offsetHeight-pin.offsetHeight
-   const y=scrollY+section.getBoundingClientRect().top+span*(i+lead)/(last+lead+tail)
-   scrollTo({top:y,behavior:instant?'instant':'smooth'})
- }
- let from=null,ignore=false
- stage.onpointerdown=e=>{from=e.clientX;ignore=false}
- stage.onpointerleave=()=>{if(!ignore)from=null}
- stage.onpointermove=e=>{
-   if(from!==null&&Math.abs(from-e.clientX)>12){stage.setPointerCapture(e.pointerId);ignore=true}
- }
- stage.onpointerup=e=>{
-   if(from!==null&&Math.abs(from-e.clientX)>28)go(Math.round(position)+Math.sign(from-e.clientX))
-   from=null
- }
- stage.onpointercancel=()=>{from=null;ignore=false}
- stage.ondragstart=()=>false
- items.forEach((el,i)=>el.onclick=e=>{
-   if(ignore&&e.detail){ignore=false;e.preventDefault();return}
-   if(!project){e.preventDefault();if(i===posterAt)openArt(posterOrder[i],bannerName.textContent);else go(i)}
- })
- stage.onkeydown=e=>{
-   if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();go(Math.round(position)+(e.key==='ArrowLeft'?-1:1))}
- }
- new ResizeObserver(()=>{measure();sync();paint(position)}).observe(stage)
- measure();paint(0)
- return {sync,go}
-}
-const projectRail=makeRail($('#projects'),strip,slides,activateWork,true)
-const campaigns=makeRail($('#banners'),wall,posters,activatePoster,false)
-keys.forEach((b,k)=>b.onclick=()=>projectRail.go(workAt+(k?1:-1)))
-marks.forEach((b,k)=>b.onclick=()=>projectRail.go(k))
-range.oninput=()=>campaigns.go(+range.value,true)
-all('.bannerUI [data-by]').forEach(b=>b.onclick=()=>campaigns.go((posterAt+Number(b.dataset.by)+11)%11))
-$('#posterOpen').onclick=()=>openArt(posterOrder[posterAt],bannerName.textContent)
 
-series.forEach(([title,images],i)=>{
- let b=document.createElement('button')
- b.innerHTML='<span>0'+(i+1)+'</span><b>'+title+'</b><span>'+images.length+'장　↗</span>'
- b.onclick=()=>showNews(i)
- b.onpointerenter=()=>focusNews(i)
- b.onfocus=()=>focusNews(i)
- $('.newsList').append(b)
- let c=document.createElement('button')
- c.innerHTML='<img loading="lazy" src="'+artPath('news'+images[0])+'" alt="'+title+'">'
- c.onclick=()=>showNews(i)
- $('.newsFan').append(c)
-})
-const fan=all('.newsFan button'),newsRows=all('.newsList button')
-function focusNews(index){
- newsIndex=index
- newsRows.forEach((b,k)=>b.classList.toggle('current',k===index))
- fan.forEach((c,i)=>{
- const d=(i-index+9)%9
- c.style.zIndex=10-d;c.inert=!!d;c.style.opacity=d<4?1:0
- c.style.transform='translate(-50%,-50%) translate3d('+(d%2?-d*6:d*6)+'%,'+d*1+'%,'+(-d*22)+'px) rotate('+(d%2?-d*6:d*6)+'deg)'
- })
+const stories=["<small>01　사용자 정의</small><h3>누가 이 영상을 기다릴까?</h3><p>손주를 보고 싶어 하는 50대 이상 여성을 핵심 시청자로 정했습니다. 온 가족이 웃을 수 있도록 아이의 엉뚱한 대답에서 소재를 찾았습니다.</p>", "<small>02　첫 장면 설계</small><h3>치킨 한 조각의 반전</h3><p>아빠를 재우려는 줄 알았던 아이가 마지막에 치킨을 몰래 먹습니다. 첫 대사의 의미를 뒤집은 이 영상은 조회수 22만 회를 기록했습니다.</p><a target=\"_blank\" rel=\"noopener\" href=\"https://www.youtube.com/shorts/8mgIGZVVTJM\">치킨 편 보기 ↗</a>", "<small>03　반응 분석과 개선</small><h3>매일 한 편, 다음 영상의 기준</h3><p>플랫폼별로 어떤 장면에 반응이 모이는지 비교했습니다. 다음 영상에서는 첫 3초 안에 상황을 보여주고, 대답 직전에 표정을 먼저 담았습니다.</p><button onclick=\"openArt('reel','천방지축 이슬이 · 과자 편')\">과자 편 재생 ▷</button>"]
+const header=$('header'),progress=$('#progress'),nav=all('nav a'),clamp=x=>Math.max(0,Math.min(1,x))
+paperGrain()
+const pen=pencilCursor()
+const move=(id,instant=false)=>{
+ const dest=typeof id==='number'?id:$(id).getBoundingClientRect().top+scrollY-header.offsetHeight
+ if(lenis)lenis.scrollTo(dest,{immediate:instant,force:true,duration:.82})
+ else scrollTo(0,dest)
 }
-focusNews(0)
-function collections(){
- projectRail.sync();campaigns.sync()
- const nr=desk.getBoundingClientRect()
- if(!calm&&nr.top<innerHeight&&nr.bottom>0&&!desk.matches(':hover,:focus-within')){
- const n=Math.round(clamp((innerHeight*.6-nr.top)/nr.height)*8)
- if(newsIndex!==n)focusNews(n)
+const sketches=[
+ ['바로 구매','큐브로 브랜드 체험','M78 144l72 -39 72 39 -74 41z M78 144v69l70 40 74 -40v-69M148 185v68'],
+ ['마지막으로 본 잔액','확인 시점 + 남은 사용량','M67 122h166v120H67z M91 205v-29h22v29z M132 205v-52h22v52z M173 205v-40h22v40z'],
+ ['국가 선택 후 종류 초기화','용도와 예산 선택 · 필터 유지','M64 135h180M64 167h180M64 199h180M110 123v26M183 154v26M93 187v26'],
+ ['안내 메뉴에서 업무 찾기','신청 → 조회 → 출력','M42 133h60v72H42z M121 133h60v72h-60z M200 133h60v72h-60z']
+]
+const replays=all('.visual').map((el,i)=>{
+ const [before,after,d]=sketches[i],mask=el.querySelector('.drawing')
+ const frame=i<2?'M41 63Q41 32 72 32L229 33Q260 33 260 61L259 310Q259 336 229 336L68 335Q41 335 42 309L41 62M128 48h44M65 79l170 2M74 287l154 1M127 319h46':'M5 83l288 2 1 183 -290 -2z M6 111h287M22 98h7m10 0h7m10 0h7M151 270v25m-49 0h97M30 238h230'
+ mask.setAttribute('aria-hidden','true')
+ mask.innerHTML='<svg viewBox="0 0 300 360"><path pathLength="1" d="'+frame+'"/><path pathLength="1" stroke="'+blue+'" d="'+d+'"/></svg><div class="revision"><i class="smudge"></i><span>'+before+'</span><b>'+after+'</b><i class="rubber"></i></div>'
+ const repeat=document.createElement('button');repeat.className='repeat';repeat.textContent='↻ 설계 과정 다시 보기';el.append(repeat)
+ let animations=[]
+ function run(play){
+  animations.forEach(a=>a.cancel());animations=[]
+  mask.hidden=!play;mask.style.display=play?'grid':'none'
+  if(!play)return
+  const tween=(target,frames,duration,delay=0)=>animations.push(target.animate(frames,{duration,delay,easing:'ease-in-out',fill:'both'}))
+  mask.querySelectorAll('path').forEach((p,j)=>{p.style.strokeDasharray='1';tween(p,[{strokeDashoffset:1},{strokeDashoffset:0}],620,j*440)})
+  tween(mask.querySelector('span'),[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',offset:.32},{clipPath:'inset(0 0% 0 0)',offset:.6},{clipPath:'inset(0 0 0 100%)'}],1450,520)
+  tween(mask.querySelector('.rubber'),[{opacity:0,left:'-10%'},{opacity:1,left:'16%',transform:'rotate(12deg) translateY(8px)'},{opacity:1,left:'40%',transform:'rotate(24deg) translateY(-9px)'},{opacity:1,left:'68%',transform:'rotate(13deg) translateY(6px)'},{opacity:0,left:'95%'}],680,1320)
+  tween(mask.querySelector('.smudge'),[{opacity:0},{opacity:1},{opacity:.43}],740,1480)
+  tween(mask.querySelector('b'),[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)'}],440,1930)
+  tween(mask,[{clipPath:'inset(0 0 0 0)'},{clipPath:'inset(0 0 0 100%)'}],660,2730)
+  animations.at(-1).onfinish=()=>mask.style.display='none'
  }
-}
-
-const navBtn=$('#navBtn'),mainNav=$('#mainNav')
-function toggleNav(open){navBtn.setAttribute('aria-expanded',open);mainNav.classList.toggle('show',open)}
-navBtn.onclick=()=>toggleNav(!mainNav.classList.contains('show'))
-document.addEventListener('click',e=>{if(e.target!==navBtn)toggleNav(false)})
-document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleNav(false)})
-const sequence=[1,3,4,0,2];projects.splice(0,5,...sequence.map(i=>projects[i]));sites.splice(0,5,...sequence.map(i=>sites[i]));
-function gallery(id,items,render){
- const root=$(id),list=root.querySelector('.choice'),stage=root.querySelector('.single')
- let active=-1,x=0
- function select(i){
- if(i===active)return
- const prev=active
- active=i
- Array.from(list.children).forEach((btn,k)=>btn.setAttribute('aria-pressed',String(i===k)))
- render(stage,i)
- if(!calm&&prev>=0)stage.animate([{opacity:.25,clipPath:i>prev?'inset(0 0 85% 0)':'inset(85% 0 0 0)'},{opacity:1,clipPath:'inset(0)'}],{duration:420,easing:'cubic-bezier(.2,.7,.2,1)'})
- hydrate()
+ repeat.onclick=()=>run(true)
+ const io=new IntersectionObserver(([e])=>{if(e.isIntersecting){io.disconnect();run(!calm)}},{threshold:.28})
+ io.observe(el)
+ el.addEventListener('click',e=>{if(e.target.closest('.drawing'))run(false)})
+ return run
+})
+const stats=all('.stats b')
+stats.forEach(b=>{
+ b.dataset.total=b.textContent
+ b.parentElement.insertAdjacentHTML('beforeend','<svg viewBox="0 0 300 140" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M232 13C121 -14 -17 24 10 87S299 145 291 65Q279 -2 113 11"/></svg>')
+})
+const headers=new IntersectionObserver(entries=>entries.forEach(e=>{
+ if(!e.isIntersecting)return
+ headers.unobserve(e.target);e.target.classList.add('seen')
+ if(e.target.querySelector('.stats')&&!calm&&window.gsap){
+  stats.forEach(b=>{
+   const n=Number(b.dataset.total),count={v:0}
+   b.style.display='inline-block';b.style.minWidth=b.getBoundingClientRect().width+'px'
+   b.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)'}],{duration:430})
+   b.anim=gsap.to(count,{v:n,duration:1.3,ease:'power3.out',onUpdate:()=>b.textContent=count.v.toFixed(n%1?1:0),onComplete:()=>b.style.minWidth=''})
+  })
  }
- items.forEach((name,k)=>{
- const b=document.createElement('button')
- b.innerHTML='<small>0'+(k+1)+'</small><span>'+name+'</span><i>→</i>'
- b.onclick=()=>select(k)
- list.append(b)
- })
- function step(dir){select((active+dir+items.length)%items.length)}
- stage.ontouchstart=e=>x=e.touches[0].clientX
- stage.ontouchend=e=>{const dx=x-e.changedTouches[0].clientX;if(Math.abs(dx)>50)step(Math.sign(dx))}
- root.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowLeft'?-1:1);list.children[active].focus({preventScroll:true})}}
- select(0)
+}),{rootMargin:'0px 0px -12% 0px'})
+all('.wrap>h2,.brief>h2').forEach(el=>{
+ el.insertAdjacentHTML('beforeend','<svg class="flourish" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 11Q153 -1 297 5Q218 5 153 12"/></svg>')
+ headers.observe(el.parentElement)
+})
+const gallery=[3,1,2,4,0].map(i=>groups[i])
+const archive=$('#archive'),pin=$('.pin'),journal=$('.journal'),book=$('.book')
+$('#tabs').innerHTML=tabs.map((t,i)=>'<button id="tab'+i+'" role="tab" aria-controls="items">'+t+' <sup>'+gallery[i].length+'</sup></button>').join('')
+const choices=all('#tabs button'),rail=paperRail($('#fold'),gallery[0])
+const two=n=>String(n).padStart(2,'0')
+let category=0,num=0,absolute=0,triggers=[],oldRail
+function setSlide(n,instant=false){
+ const rows=gallery[category],L=rows.length
+ num=(n%L+L)%L;absolute=n
+ rail.go(n,instant||calm)
+ $('#position').textContent=two(num+1)+' / '+two(L)
+ $('#caption').textContent=rows[num][0]+' ↗'
+ $('.leaf.center').setAttribute('aria-label',rows[num][0]+' 크게 보기')
+ // Optional notes only for real discarded iterations.
+ const memo=rows[num][3];$('#reject').hidden=!memo;$('#reject').textContent=memo||''
 }
-gallery('#work',projects.map(p=>p[1]),(stage,i)=>{
- const [key,title]=projects[i],source=key==='dy'?'art/dyson.webp':key==='meta'?sites[i]+'assets/01_hero_meta_ai_glasses.webp':''
- stage.innerHTML='<button class="print"><img alt="'+title+'" '+(source?'src="'+source+'"':'data-k="'+key+'"')+'></button><div class="legend"><b>'+['버거 토핑과 소스 조합','청소기 헤드와 흡입력','안경으로 본 촬영 장면','모찌 초콜릿의 단면','왕교자와 저녁 식탁'][i]+'</b><a target="_blank" rel="noopener" href="'+sites[i]+'">사이트 보기 ↗</a></div>'
- const btn=stage.querySelector('button')
- btn.setAttribute('aria-label',title+(source?' 사이트 열기':key==='five'?' 체험하기':' 전체 시안 보기'))
- btn.onclick=()=>source?window.open(sites[i],'_blank','noopener'):openArt(key,title)
+function choose(i){
+ category=i
+ oldRail=Math.round((triggers[0]?.progress||0)*(gallery[i].length-1))
+ choices.forEach((b,j)=>{b.setAttribute('aria-selected',i===j);b.tabIndex=i===j?0:-1})
+ bin.setAttribute('aria-labelledby','tab'+i)
+ rail.set(gallery[i]);setSlide(0,true)
+}
+choices.forEach((b,i)=>{
+ b.onclick=()=>choose(i)
+ b.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const j=(i+(e.key==='ArrowLeft'?4:1))%5;choose(j);choices[j].focus()}}
 })
-gallery('#details',detailNames.map(n=>n.split(' · ')[0]),(stage,i)=>{
- const name=detailNames[i]
- stage.innerHTML='<button class="print"><img src="art/p'+i+'.webp" alt="'+name+'"></button><div class="legend"><b>'+name+'</b><button>전체 보기 ↗</button></div>'
- stage.querySelectorAll('button').forEach(b=>b.onclick=()=>openArt('d'+i,name))
-})
-let totals={
-  "youtube": {
-    "views": 3205831,
-    "followers": 4180,
-    "date": "2026-12-21"
-  },
-  "instagram": {
-    "views": 1150000,
-    "followers": 1027,
-    "date": "2026-12-21",
-    "viewsDate": "2026-12-19"
-  },
-  "tiktok": {
-    "views": 296171,
-    "followers": 615,
-    "likes": 5782,
-    "date": "2026-12-21",
-    "videos": 69
+choose(0)
+new IntersectionObserver(([e],io)=>{
+ if(!e.isIntersecting)return
+ io.disconnect()
+ for(const i of [1,2])fetch(mediaRoot+'covers'+i+'.json').then(r=>r.json()).then(data=>{Object.assign(covers,data);rail.refresh()}).catch(()=>{})
+},{rootMargin:'1200px'}).observe(bin)
+function swipe(el,cb){
+ let x,y,suppress=false
+ el.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY;suppress=false},{passive:true})
+ el.addEventListener('touchend',e=>{const dx=x-e.changedTouches[0].clientX
+ if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(y-e.changedTouches[0].clientY)){suppress=true;cb(Math.sign(dx))}},{passive:true})
+ el.addEventListener('click',e=>{if(suppress){e.preventDefault();e.stopPropagation();suppress=false}},true)
+}
+all('.prev,.next').forEach(b=>b.onclick=()=>setSlide(absolute+(b.matches('.prev')?-1:1)))
+$('.leaf.center').onclick=$('#caption').onclick=()=>gallery[category][num][2]()
+bin.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();setSlide(absolute+(e.key==='ArrowLeft'?-1:1))}}
+swipe(bin,d=>setSlide(absolute+d))
+modal.addEventListener('close',()=>lenis?.start())
+new MutationObserver(()=>{if(modal.open)lenis?.stop()}).observe(modal,{attributes:true,attributeFilter:['open']})
+modal.onclick=e=>{if(e.target===modal&&!modal.matches(':hover'))modal.close()}
+book.innerHTML=stories.map((s,i)=>'<article>'+(i===1?'<figure class="cue"><span>“아빠, 눈 감아봐.”</span></figure>':'<figure><img loading="lazy" src="art/iseul-'+(i?0:4)+'.webp" alt="'+(i?'과자를 든 이슬이':'거울 앞 이슬이')+'"></figure>')+'<div><time datetime="2026-12-21">2026. 12. 21　/　운영 회고</time>'+s+'</div></article>').join('')
+let page=0
+const pages=all('.book article'),turn=all('.turn button')
+function flip(p){
+ page=Math.max(0,Math.min(2,p))
+ pages.forEach((el,i)=>{
+  el.style.zIndex=3-i;el.style.transform=i<page?'rotateY(-114deg)':'rotateY(0deg)'
+  el.inert=i!==page
+ })
+ $('.turn span').textContent='0'+(page+1)+' / 03'
+ turn[0].disabled=page===0;turn[1].disabled=page===2
+}
+turn[0].onclick=()=>flip(page-1);turn[1].onclick=()=>flip(page+1)
+swipe(book,d=>flip(page+d));flip(0)
+const chapters=all('[data-chapter]')
+let chapter=0,anim,oldPage
+function sync(){
+ anim=0
+ const y=scrollY,h=innerHeight,ratio=clamp(y/Math.max(1,document.documentElement.scrollHeight-h))
+ progress.style.transform='scaleX('+ratio+')'
+ const part=chapters.reduce((a,el,i)=>el.getBoundingClientRect().top<=h*.45?i:a,0)
+ pen(ratio,part!==chapter&&y>0);chapter=part
+ const current=ratio>.985?'contact':['','results','cases','cases','results','profile'][chapter]
+ nav.forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+current))
+}
+function requestSync(){if(!anim)anim=requestAnimationFrame(sync)}
+if(window.gsap&&window.ScrollTrigger){gsap.registerPlugin(ScrollTrigger);gsap.ticker.add(t=>lenis?.raf(t*1000))}
+function setup(){
+ lenis?.destroy();lenis=null;triggers.forEach(t=>t.kill());triggers=[]
+ document.body.classList.toggle('motion',!calm)
+ $('#motion').setAttribute('aria-pressed',calm)
+ if(calm){
+  replays.forEach(run=>run(false))
+  stats.forEach(b=>{b.anim?.kill();b.textContent=b.dataset.total;b.style.minWidth=''})
+ }else{
+  if(window.Lenis&&window.gsap){lenis=new Lenis({lerp:.115,autoRaf:false});if(window.ScrollTrigger)lenis.on('scroll',ScrollTrigger.update)}
+  if(window.ScrollTrigger&&innerHeight>=660){
+   oldRail=oldPage=0
+   triggers.push(ScrollTrigger.create({trigger:archive,start:'top top+='+header.offsetHeight,end:()=>'+='+(archive.offsetHeight-pin.offsetHeight),onUpdate:t=>{
+    const step=Math.round(t.progress*(gallery[category].length-1))
+    if(step!==oldRail){const jump=step-oldRail;oldRail=step;setSlide(absolute+jump,Math.abs(jump)>2)}
+   }}))
+   triggers.push(ScrollTrigger.create({trigger:$('#story'),start:'top top+='+header.offsetHeight,end:()=>'+='+Math.max(1,$('.pages-pin').offsetHeight-journal.offsetHeight),onUpdate:t=>{
+    const step=Math.round(t.progress*2);if(step!==oldPage){oldPage=step;flip(step)}
+   }}))
   }
-}
-const number=n=>n.toLocaleString('ko-KR'),views=n=>Number((n/10000).toFixed(1)).toLocaleString('ko-KR')+'만'
-function renderStats(){
- const {youtube:y,instagram:i,tiktok:t}=totals
- $('#combined').textContent=views(y.views+i.views+t.views)
- $('#audience').textContent=number(y.followers+i.followers+t.followers)
- all('.socialRow').forEach((el,k)=>{
-   const row=[y,i,t][k]
-   el.querySelector('strong').textContent=(k?'약 '+views(row.views):number(row.views))+'회'
-   el.querySelector('b').textContent=(k?'팔로워 ':'구독자 약 ')+number(row.followers)+'명'
-   el.querySelector(':scope > span').textContent=Number.isFinite(row.likes)?'좋아요 '+number(row.likes)+'개':''
- })
- $('.metrics .note').textContent='공개 프로필 '+y.date+' 기준 · 인스타그램 조회수는 '+i.viewsDate+' 운영 기록, 틱톡은 공개 영상 '+t.videos+'편의 조회수 표시값 합계입니다.'
-}
-async function refreshStats(){
- try{
- const r=await fetch('metrics.json',{cache:'no-store'})
- if(!r.ok)return
- const data=await r.json()
- for(const [key,v] of Object.entries(totals)){
- const row=data[key]
- if(row&&/^\d{4}-\d{2}-\d{2}$/.test(row.date)&&row.date>=v.date&&Object.keys(v).every(k=>k==='date'||(k==='viewsDate'&&/^\d{4}-\d{2}-\d{2}$/.test(row[k]))||(Number.isSafeInteger(row[k])&&row[k]>=0)))totals[key]=row
  }
- renderStats()
- }catch{}
+ all('.device iframe').forEach(f=>{if(f.src.includes('seongsu'))send(f)})
+ sync()
 }
-renderStats();refreshStats();setInterval(()=>{if(!document.hidden)refreshStats()},3600000)
-const popPhotos=Array.from({length:6},(_,i)=>'folio/pop-'+i+'.webp')
-$('#screen2').innerHTML='<a href="'+studies[2][6]+'" target="_blank" rel="noopener" aria-label="성수팝 앱 열기"><div class="mobileHome"></div><small>2026.11.25 기준 · 성수팝 열기 ↗</small></a>'
-const previews=all('.mobileHome,.miniPhone')
-const sendState=node=>node.querySelector('iframe')?.contentWindow?.postMessage({kind:'portfolio',play:node.dataset.visible==='true'&&!calm},location.origin)
-const homeObserver=new IntersectionObserver(items=>items.forEach(({target,isIntersecting})=>{
- target.dataset.visible=String(isIntersecting)
- if(isIntersecting&&!target.firstElementChild){
- const frame=document.createElement('iframe')
- frame.width=390;frame.height=820
- frame.title='성수팝 모바일 홈 · 2026.11.25'
- frame.tabIndex=-1
- frame.src='preview/seongsu.html?v=12#home'
- frame.onload=()=>sendState(target)
- target.append(frame)
- fit(target)
- }
- sendState(target)
+function changeMode(next){
+ const anchor=chapters[chapter],offset=Math.max(0,scrollY-anchor.offsetTop)
+ calm=next;setup();lenis?.resize()
+ if(chapter>0)move(anchor.offsetTop+Math.min(offset,Math.max(0,anchor.offsetHeight-innerHeight)),true)
+}
+$('#motion').onclick=()=>changeMode(!calm)
+motionPref.onchange=e=>changeMode(e.matches)
+all('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
+ if(e.metaKey||e.ctrlKey||e.shiftKey)return
+ e.preventDefault();if(location.hash!==a.hash)history.pushState(null,'',a.hash)
+ move(a.hash,a.hash==='#cases'||Math.abs($(a.hash).getBoundingClientRect().top)>innerHeight*3)
 }))
-previews.forEach(el=>{el.querySelector('iframe')?.addEventListener('load',()=>sendState(el));observer.observe(el);homeObserver.observe(el)})
-let effects
-function motionDesign(){
- resetGames();previews.forEach(sendState)
- if(!window.gsap||!window.ScrollTrigger)return
- gsap.registerPlugin(ScrollTrigger)
- effects?.revert()
- if(calm)return
- effects=gsap.context(()=>{
- gsap.from('.catalog h2',{x:65,opacity:0,duration:.75,scrollTrigger:{trigger:'.catalog',start:'top 86%'}})
- for(const el of all('.remakeInner,.gameIntro'))gsap.from(el.children,{y:36,opacity:0,duration:.82,stagger:.13,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 96%',once:true}})
- gsap.from('#results .total',{scale:.7,xPercent:-5,opacity:0,transformOrigin:'left',scrollTrigger:{trigger:'#results',start:'top 92%',end:'top 28%',scrub:.35}})
- for(const group of all('.studyBody')){
- gsap.from(group.querySelectorAll('.route>div,.matrix tr'),{y:18,opacity:0,duration:.52,stagger:.085,ease:'power2.out',scrollTrigger:{trigger:group.querySelector('.route'),start:'top 94%',once:true}})
- }
- for(const scene of all('.showroom')){
- gsap.from(scene.querySelectorAll('.choice button'),{x:-28,opacity:0,stagger:.07,duration:.55,scrollTrigger:{trigger:scene,start:'top 88%',once:true}})
- gsap.from(scene.querySelector('.single'),{clipPath:'inset(0 0 92% 0)',duration:.92,ease:'power3.out',scrollTrigger:{trigger:scene.querySelector('.single'),start:'top 92%',once:true}})
- }
-
- })
- ScrollTrigger.refresh()
-}
-const brand='<div class="mark">SEONGSU<b>POP</b></div>'
-$('#case0 .studyBody').id='popInfo'
-$('#case0 .studyHead').insertAdjacentHTML('afterend','<div id="popfilm"><div class="stage"><div class="eyebrow"><span>SEONGSU POP</span><span id="popStep"></span></div><div class="handset">'+brand+'</div><div id="cube" aria-hidden="true">'+popPhotos.map((src,i)=>'<div class="facet" style="background:'+['#16633f','#18492d','#26734b','#145033','#328357','#195532'][i]+'"><img src="'+src+'" alt="">'+brand+'</div>').join('')+'</div><div class="popCaption"></div><a class="skip" href="#popInfo">설계 과정 ↓</a></div></div>')
-const film=$('#popfilm'),cube=$('#cube'),faces=all('.facet'),phone=$('.handset')
-const stage=film.firstElementChild
-stage.insertAdjacentHTML('afterbegin','<div class="floorShadow"></div>')
-const ease=x=>x*x*(3-2*x),phase=(x,l,r)=>ease(clamp((x-l)/(r-l)))
-function exhibit(){
- const narrow=innerWidth<761
- const r=film.getBoundingClientRect()
- if(!calm&&(r.top>innerHeight||r.bottom<0))return
- const t=calm?1:clamp((progress(film)-.035)/.89),fold=phase(t,.04,.37),logo=phase(t,.44,.62),into=phase(t,.67,.905),finish=phase(t,.86,.975)
- stage.style.setProperty('--sweep',(-155+310*phase(t,.42,.62))+'%')
- stage.querySelector('.floorShadow').style.opacity=fold*(1-into)
- stage.style.backgroundPosition=(30+t*50)+'% 50%'
- const x=fold*(-30+8*logo)*(1-into),y=fold*(-34-270*phase(t,.34,.76)-56*into)
- cube.style.transform='rotateX('+x+'deg) rotateY('+y+'deg) scale('+((.64+.36*fold+.075*Math.sin(phase(t,.29,.5)*Math.PI))*(1-.99*into))+')'
- cube.style.visibility=into>.995?'hidden':'visible'
- faces.forEach((face,i)=>{
- let col=i%3-1,row=i<3?-1:1
- face.style.backfaceVisibility=fold>.98?"hidden":"visible"
- const open=1-fold, ry=[0,90,180,-90,0,0][i],rx=[0,0,0,0,90,-90][i]
- face.style.transform='translate3d('+(col*open*(narrow?109:134))+'%,'+(row*open*(narrow?80:62))+'%,0) rotateZ('+(open*[5,-6,8,-7,4,-4][i])+'deg) rotateX('+(rx*fold)+'deg) rotateY('+(ry*fold)+'deg) translateZ(calc(var(--edge) * '+(.5*fold)+'))'
- face.style.setProperty('--shade',String(.38*fold*(i===4?.02:1-Math.max(0,Math.cos((ry+y+32)*Math.PI/180)))))
- face.firstElementChild.style.opacity=1-logo
- face.lastElementChild.style.opacity=logo
- })
- const rise=phase(t,.61,.79)
- phone.style.transform='rotateY('+(-33*(1-into))+'deg) translateY('+(115*(1-rise))+'%) rotateZ('+(10*(1-rise))+'deg) scale('+(1.15-.15*rise)+')'
- phone.style.opacity=rise
- phone.firstElementChild.style.transform='scale('+(finish*.85)+')'
- const k=t<.22?0:t<.48?1:t<.79?2:3
- $('#popStep').textContent='0'+(k+1)+' / 04'
- $('.popCaption').textContent=['브랜드마다 다른 성수의 풍경','여섯 장의 사진을 한 손으로 돌리면','팝업을 만나는 하나의 큐브','성수의 팝업이, 내 손안으로.'][k]
- film.style.setProperty('--run',t*100+'%')
-}
-
-const photos=all('.photo'),chapters=all('article'),frames=all('.frames img'),links=all('nav a'),story=$('.story'),work=$('.work')
-const clamp=x=>Math.max(0,Math.min(1,x)),progress=el=>clamp(-el.getBoundingClientRect().top/Math.max(1,el.offsetHeight-el.firstElementChild.offsetHeight))
-
-// Independent, compositor-driven intro. Distances are measured in screen heights.
-const cover=$('.prologue'),aperture=$('.aperture'),sheet=$('.profileSheet'),field=$('.field')
-const renderCover=(()=>{
- const jump=$('.unseal'),lens=$('.lens'),shade=$('.nightWash')
- const controls=all('.folioLabel,.coverTools'),motion=$('#introMotion')
- const tau=2*Math.PI,mix=(a,b,q)=>a+(b-a)*q,wrap=x=>Math.atan2(Math.sin(x),Math.cos(x))
- const fade=(el,n)=>{const v=String(n);if(el.style.opacity!==v)el.style.opacity=v}
- const inert=(el,on)=>{if(el.inert!==on)el.inert=on}
- const visible=(el,on)=>{const v=on?'visible':'hidden';if(el.style.visibility!==v)el.style.visibility=v}
- const shift=(x,y,z=0)=>'translate3d('+x+'px,'+y+'px,'+z+'px)'
- const curve=window.gsap?.parseEase('sine.inOut')||ease
- const smooth=(v,a,b)=>curve(clamp((v-a)/(b-a)))
- const names=['겨울 국내 여행지','니베아 맨 립케어','교촌 치킨','저스트보니 겨울 세일','나랑드사이다','팀홀튼 크리스마스','로지텍 LIFT','한정선 찰떡궁합','메타 AI 글래스','일본 여행 전 꿀팁','스탠리 텀블러','아디다스 데일리룩','Five Guys','코카콜라','카스','쿠팡 숨은 꿀템','다이슨','필립스 전기면도기','겨울 안국 데이트','라운드랩','저스트보니 기모 데님','TENDER 닭가슴살','진짜 초콜릿 고르기','터치스크린 맥북 활용법','모두의 AI 사용법']
- const cards=all('.field img').map((im,i)=>{
-   const el=document.createElement('button'),src=im.getAttribute('src')||'',key=im.dataset.k
-   el.className='blade';el.type='button';el.setAttribute('aria-label',names[i]+' 확대')
-   im.replaceWith(el);el.append(im,im.cloneNode())
-   el.onclick=()=>{
-     if(!im.naturalWidth)return
-     const picture=im.cloneNode()
-     picture.className='introFull';picture.alt=names[i]
-     $('#title').textContent=names[i];$('#pager').replaceChildren()
-     $('#media').replaceChildren(picture);modal.showModal();modal.scrollTop=0
-   }
-   const aspect=src.startsWith('folio/')?1.25:src.includes('dyson')?1238/2200:src?614/480:key==='five'?.75:key==='b10'?818/460:1
-   return {el,im,i,aspect,a:i*tau/25,offset:((i*11)%25+.31)/25,delay:(i*7%25)/25,face:i===12}
- })
- let w=0,h=0,narrow=false,radius=0,unit=0,travel=0,end=0,last=0,raf=0,run=0,target=0,spin=0,clock=0
- let previousCalm=null,wheelMode=false,gridMode=false,playing=false,needsSize=true,layerEnd=false
- function layout(){
-   stopFlight()
-   w=aperture.clientWidth;h=aperture.clientHeight;narrow=w<=h
-   radius=Math.min(w*(narrow?.36:.223),h*.343)
-   unit=narrow?Math.min(h*.16,w*.23):Math.min(h*.183,w*.14)
-   lens.style.perspective=radius*5.3+'px'
-   const columns=w<600?2:w<920?3:w<1180?4:w<1840?5:6
-   const gap=Math.round(Math.max(8,Math.min(w,h)*.016)),margin=Math.max(gap,Math.round(w*.026))
-   const cell=Math.floor((w-margin*2-(columns-1)*gap)/columns),bottom=Array(columns).fill(0)
-   // Size once at each breakpoint. Keep the native artwork ratio even in the stack.
-   for(const c of cards){
-     if(c.im.naturalWidth)c.aspect=c.im.naturalHeight/c.im.naturalWidth
-     const col=bottom.indexOf(Math.min(...bottom))
-     c.thumb=null;c.width=cell;c.height=Math.round(cell*c.aspect)
-     c.x=(col-(columns-1)*.5)*(cell+gap)
-     c.y=bottom[col]+gap+c.height/2-h/2
-     bottom[col]+=c.height+gap
-     c.el.style.cssText='width:'+cell+'px;height:'+c.height+'px;margin-left:'+(-cell/2)+'px;margin-top:'+(-c.height/2)+'px;border-radius:'+Math.max(4,cell*.035)+'px'
-     c.flying=unit/Math.max(cell,c.height*.87)
-     c.onWheel=Math.min(radius*.578/cell,radius*.745/c.height)
-     c.stacked=Math.min(w*(narrow?.57:.29)/cell,h*.32/c.height)
-   }
-   const overflow=Math.max(0,Math.max(...bottom)+gap-h)
-   travel=overflow/h
-   const total=(6.84+travel)*h
-   cover.style.height=calm?'100svh':(total+h)+'px'
-   end=calm?0:total
-   field.style.transform="none";wheelMode=false;gridMode=false;needsSize=false
- }
- function place(el,x,y,z,s,rx,ry,rz){
-   el.style.transform=shift(x,y,z)+' rotateX('+rx+'rad) rotateY('+ry+'rad) rotateZ('+rz+'rad) scale('+s+')'
- }
-
- // Draw the idle loop on one layer, using small, reusable copies of the original artwork.
- const idle=document.createElement('canvas'),ctx=idle.getContext('2d',{alpha:false})
- idle.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
- idle.hidden=true;lens.after(idle)
- let density=1
- function flight(c,p){
-   const {i,a}=c,theta=a+.16*Math.sin(i*29+p*2)
-   const reach=(.565*Math.exp(1.09*p)-.34)*Math.min(h,w*.75)
-   const x=Math.sin(theta)*reach,y=Math.cos(theta)*reach*(narrow?Math.min(1.7,h/w):1)
-   const rx=.46*Math.sin(i*3+p*3),ry=.62*Math.cos(i*7-p*3),rz=.84*Math.sin(i*11+p*1.7)
-   const scale=c.flying*(.74+.55*p)
-   const opacity=phase(p,0,.11)*(1-phase(p,.92,1))
-   return {x,y,rx,ry,rz,scale,opacity}
- }
- function paintFlight(dt){
-   if(idle.hidden){
-     density=Math.min(devicePixelRatio,1.5,Math.sqrt(2750000/(w*h)))
-     idle.width=Math.ceil(w*density);idle.height=Math.ceil(h*density)
-     idle.hidden=false;visible(lens,false)
-   }
-   clock=(clock+dt/9.45)%1
-   ctx.setTransform(density,0,0,density,0,0);ctx.globalAlpha=1
-   ctx.fillStyle='#f6f7f9';ctx.fillRect(0,0,w,h)
-   for(const c of cards){
-     if(!c.im.naturalWidth)continue
-     if(!c.thumb){
-       const thumb=c.thumb=document.createElement('canvas')
-       thumb.width=Math.ceil(1.4*density*c.width*c.flying)
-       thumb.height=Math.round(thumb.width*c.aspect)
-       const g=thumb.getContext('2d')
-       if(g.roundRect){g.roundRect(0,0,thumb.width,thumb.height,thumb.width*.036);g.clip()}
-       g.imageSmoothingQuality='high'
-       g.drawImage(c.im,0,0,thumb.width,thumb.height)
-     }
-     const {x,y,rx,ry,rz,scale,opacity}=flight(c,(c.offset+clock)%1)
-     if(!opacity||Math.abs(x)>w/2+unit||Math.abs(y)>h/2+unit)continue
-     const sx=Math.cos(ry),sy=Math.cos(rx),shear=Math.sin(rx)*Math.sin(ry),co=Math.cos(rz),si=Math.sin(rz)
-     ctx.globalAlpha=opacity
-     ctx.setTransform(density*sx*co,density*(sy*si+shear*co),-density*sx*si,density*(sy*co-shear*si),density*(x+w/2),density*(y+h/2))
-     const cw=c.width*scale,ch=c.height*scale
-     ctx.drawImage(c.thumb,-cw/2,-ch/2,cw,ch)
-   }
- }
- function stopFlight(){if(!idle.hidden){idle.hidden=true;visible(lens,true)}}
- function pose(t,dt){
-   if(t<=.08&&!idle.hidden&&!calm){paintFlight(dt);return}
-   const flat=t<=.08&&!calm&&ctx
-
-   const gather=smooth(t,.08,.94),spread=clamp((t-1.77)/1.46)
-   const u=t-travel,fold=smooth(u,3.53,4.42),flip=smooth(u,4.58,5.1)
-   const zoom=smooth(u,5.04,6.56)
-   const pitch=.34+.035*Math.sin(t*1.85)
-   const offset=h*-.018
-   const displacement=clamp((t-3.38)/Math.max(.001,travel))*travel*h
-   const reading=t>=3.23&&u<=3.53
-   const rotating=t>=.94&&t<=1.77
-   const form=phase(t,.02,.21)
-   const controlsOn=1-phase(t,.08,.29)
-   for(const el of controls){fade(el,controlsOn);inert(el,t>.245)}
-   fade(jump,1-form);inert(jump,t>.16)
-   inert(field,!reading)
-
-   if(flat){field.style.transform="none";gridMode=wheelMode=false;visible(sheet,false);layerEnd=false;fade(shade,0);paintFlight(dt);return}
-   stopFlight()
-   if(rotating)spin=(spin+dt*.25)%tau
-   const angle=spin+smooth(t,.91,1.77)*3.82
-   const bg=phase(u,3.63,4.35)
-   fade(shade,bg)
-   const showingBio=flip>=.5
-   if(showingBio!==layerEnd){layerEnd=showingBio;visible(sheet,showingBio);visible(lens,!showingBio)}
-   if(showingBio){
-     const start=w<h?.49:.34
-     const scale=start+(1-start)*zoom
-     sheet.style.transform='perspective(1900px) rotateY('+(180*(flip-1))+'deg) scale('+scale+')'
-     return
-   }
-   if(rotating){
-     // During the sustained rotation all 25 cards share just one moving transform.
-     field.style.transform=shift(0,offset)+' rotateX('+(-pitch)+'rad) rotateY('+angle+'rad)'
-     if(!wheelMode){
-       cards.forEach(c=>{c.el.style.opacity='1';c.el.style.transform='rotateY('+c.a+'rad) translateZ('+(radius*.702)+'px) rotateY(90deg) scale('+c.onWheel+')'})
-     }
-     wheelMode=true;gridMode=false;return
-   }
-   if(reading){
-     field.style.transform=shift(0,-displacement)
-     if(!gridMode)cards.forEach(c=>{c.el.style.opacity='1';c.el.style.transform=shift(c.x,c.y)})
-     gridMode=true;wheelMode=false;return
-   }
-   if(gridMode||wheelMode)field.style.transform='none'
-   gridMode=wheelMode=false
-   const d=radius*.702
-   for(const c of cards){
-     const {i,el,a,delay}=c
-     if(u>3.53){
-       const k=phase(fold,.135*delay,.84+.16*delay)
-       const order=c.face?0:1+(i*11%25)
-       const s=mix(1,c.stacked*(1-order*.003),k)
-       const z=-order*1.14*k
-       const x=mix(c.x,(i%5-2)*w*.002*k,k)+Math.sin(k*Math.PI)*c.x*.1
-       const y=mix(c.y-travel*h,c.face?0:order*h*.00086,k)
-       fade(el,c.face?1:1-phase(u,4.4,4.68))
-       place(el,c.face?c.x*(1-k):x,y,z,s,0,c.face?Math.PI*flip:0,c.face?0:Math.sin(i*12)*.067*k)
-       continue
-     }
-     const b=a+angle,depth=Math.cos(b)*d
-     const x1=Math.sin(b)*d,y1=depth*Math.sin(pitch)+offset,z1=depth*Math.cos(pitch)
-     if(t<.94){
-       const k=phase(gather,delay*.056,.93+delay*.07)
-       const {x,y,rx,ry,rz,scale,opacity}=flight(c,(c.offset+clock)%1)
-       fade(el,mix(opacity,1,k))
-       place(el,mix(x,x1,k),mix(y,y1,k),z1*k,mix(scale,c.onWheel,k),
-         mix(rx,-pitch,k),mix(ry,wrap(a+spin+Math.PI/2)+angle-spin,k),rz*(1-k))
-     }else{
-       const q=phase(spread*29-i,0,5),arc=Math.sin(Math.PI*q)
-       const x=mix(x1,c.x,q)+arc*Math.sin(b)*radius*.42
-       const y=mix(y1,c.y,q)+arc*Math.sin(i*4)*radius*.28
-       fade(el,1)
-       place(el,x,y,z1*(1-q)+arc*radius*.18,mix(c.onWheel,1,q),-pitch*(1-q),
-         (wrap(a+spin+3.82+Math.PI/2)+angle-spin-3.82)*(1-q),arc*.22*Math.sin(i*22))
-     }
-   }
- }
- function frame(now){
-   raf=0
-   if(!playing||document.hidden)return
-   const dt=Math.max(0,Math.min(.064,(now-last)*.001))
-   last=now
-   // Frame-rate independent easing. Limit lag so a trackpad flick still reaches its destination.
-   const error=target-run
-   run=Math.abs(error)<.00018?target:target-Math.max(-.31,Math.min(.31,error))*Math.exp(-dt/.088)
-   pose(run,dt)
-   if(!calm&&(run!==target||run<=.08||run>=.94&&run<=1.77))raf=requestAnimationFrame(frame)
- }
- function update(){
-   const resized=needsSize||previousCalm!==calm||w!==aperture.clientWidth||h!==aperture.clientHeight
-   previousCalm=calm;if(resized)layout()
-   const y=Math.max(0,scrollY)
-   const active=calm?y<h-64:y<end-.75
-   if(motion.textContent!==$('#motion').textContent)motion.textContent=$('#motion').textContent
-   if(!active){
-     if(playing||resized){
-       stopFlight();playing=false;cancelAnimationFrame(raf);raf=0
-       document.body.classList.remove('inCover')
-       sheet.style.removeProperty('transform');sheet.style.removeProperty('visibility')
-       visible(lens,true);layerEnd=false
-     }
-     return false
-   }
-   target=calm?0:y/h
-   if(!playing||resized||calm||target>=6.77+travel||target===0&&run>1){
-     document.body.classList.add('inCover')
-     playing=true;run=target
-     layerEnd=!(run>=travel+4.84)
-     if(calm){sheet.style.removeProperty('transform');visible(sheet,true);visible(lens,true);layerEnd=false}
-     pose(run,0)
-   }
-   if(!raf&&!calm){last=performance.now();raf=requestAnimationFrame(frame)}
-   return !calm
- }
- jump.onclick=()=>calm?$('#profile').scrollIntoView():scrollTo({top:h*1.055,behavior:'smooth'})
-
- addEventListener('resize',()=>{needsSize=true})
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
- motion.onclick=()=>{needsSize=true;$('#motion').click()}
- return update
-})()
-function draw(){
- if(renderCover())return
- collections()
- exhibit()
- const s=calm?0:clamp((progress(story)-.09)/.82)*2
- story.style.setProperty("--chapter",s*50+"%")
- frames.forEach((el,i)=>{el.style.clipPath='inset('+(i?100*(1-clamp((s-i+.8)/.6)):0)+'% 0 0 0)';el.style.transform='scale('+(1+.025*clamp(s-i))+')'})
- chapters.forEach((el,i)=>{let delta=i-s,visible=calm||Math.round(s)===i;el.inert=!visible;el.style.opacity=calm?1:clamp((.64-Math.abs(delta))*3);el.style.transform='translateY('+(calm?0:delta*65)+'px)'})
- document.documentElement.style.setProperty('--progress',100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)+'%')
- links.forEach(x=>{let r=$(x.hash).getBoundingClientRect();x.classList.toggle('active',r.top<160&&(r.bottom>160||x.hash==='#projects'&&host.getBoundingClientRect().bottom>160))})
-}
-let scheduled=false
-function refresh(){if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;draw()})}}
-function mode(){document.body.classList.toggle('calm',calm);document.documentElement.style.scrollBehavior=calm?'auto':'smooth';$('#motion').textContent=calm?'모션 켜기':'모션 끄기';draw();motionDesign()}
-$('#motion').onclick=()=>{let el=all('main section').find(x=>x===cover?document.body.classList.contains('inCover'):x.getBoundingClientRect().bottom>100);calm=!calm;mode();if(el)(el===sheet?$('#profile'):el).scrollIntoView({behavior:'instant'})}
-mode();addEventListener('scroll',refresh,{passive:true});addEventListener('resize',refresh);addEventListener('pageshow',refresh)
-for(let i of [0,1,2])fetch('covers'+i+'.json').then(r=>r.json()).then(data=>{Object.assign(covers,data);hydrate()}).catch(async()=>{Object.assign(covers,await(full??=resources()));hydrate()})
-
-if(/^#case[0-6]$/.test(location.hash)) {
- const entry=location.hash
- const alignEntry=()=>{if(location.hash===entry&&scrollY<2)$(entry)?.scrollIntoView({behavior:'instant'})}
- addEventListener('load',alignEntry,{once:true})
- requestAnimationFrame(alignEntry)
-}
+function restore(){if(/^#(top|cases|results|case[0-3]|story|profile|archive|contact)$/.test(location.hash))move(location.hash,true)}
+addEventListener('popstate',restore)
+addEventListener('scroll',requestSync,{passive:true})
+const redraw=()=>closing($('#scraps'))
+matchMedia('(max-width:669px)').onchange=redraw
+setup()
+letterpress($('#letters'))
+document.fonts.ready.then(()=>{redraw();window.ScrollTrigger?.refresh();restore()})
