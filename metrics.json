@@ -1,17 +1,20 @@
 {
   "youtube": {
-    "views": 2500000,
-    "followers": 3770,
-    "date": "2026-12-19"
+    "views": 3205831,
+    "followers": 4180,
+    "date": "2026-12-21"
   },
   "instagram": {
     "views": 1150000,
-    "followers": 1000,
-    "date": "2026-12-19"
+    "followers": 1027,
+    "date": "2026-12-21",
+    "viewsDate": "2026-12-19"
   },
   "tiktok": {
-    "followers": 600,
-    "likes": 5555,
-    "date": "2026-12-19"
+    "views": 296171,
+    "followers": 615,
+    "likes": 5782,
+    "date": "2026-12-21",
+    "videos": 69
   }
 }
