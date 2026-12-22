@@ -1,0 +1,9 @@
+set -e
+mkdir -p ../sky
+g++ -Ofast -fopenmp -march=native cloud.cpp -o cook
+for m in word bank;do
+if [ "$m" = word ];then ./cook; size=2268x450;else ./cook bank;size=1080x648;fi
+convert -size $size -depth 8 rgba:cloud.rgba -quality 92 ../sky/$m.webp
+convert -size $size -depth 8 gray:cloud.raw -blur 0x3 -resize 50% -quality 85 ../sky/$m-z.webp
+done
+node local.cjs
